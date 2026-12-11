@@ -660,13 +660,13 @@ async function fbInit(){if(FB)return FB;try{const [a,au,fs]=await Promise.all(['
 const weekKey=()=>day(monday());
 async function fbSignIn(tok){const f=await fbInit();if(!f)return;try{await f.au.signInWithCredential(f.auth,f.au.GoogleAuthProvider.credential(null,tok))}catch(e){console.warn('firebase sign-in',e.code)}}
 async function fbSync(){const {fs,db}=FB,uid=fbUser.uid,ref=fs.doc(db,'users',uid);
+ if(!profChecked){await profLoad();render()}
  try{const snap=await fs.getDoc(ref);let d=snap.exists()?snap.data():null;
   if(!d){const base=(fbUser.displayName||'me').split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10)||'me';
    for(let t=0;t<5&&!myCode;t++){const c=base+'-'+[...crypto.getRandomValues(new Uint8Array(3))].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');
     if(!(await fs.getDoc(fs.doc(db,'codes',c))).exists()){await fs.setDoc(fs.doc(db,'codes',c),{uid});myCode=c}}
    d={name:base,code:myCode,friends:[]};await fs.setDoc(ref,d)}
   myCode=d.code;myFriends=d.friends||[];myBday=ls('ttbday',null)||d.bday||null;myName=d.name||'';nameAt=d.nameAt?.toMillis?.()??d.nameAt??0;myPic=ls('ttpic','')||d.pic||'';lsSet('ttname',myName);lsSet('ttnameat',nameAt);lsSet('ttpic',myPic);if(!nameClaimed){nameClaimed=true;try{nameFree=await claimName(myName)}catch(e){}}
-  if(!profChecked){await profLoad();render()}
   const oref=fs.doc(db,'open',uid);joined=(await fs.getDoc(oref)).exists();lsSet('ttopen',joined);
   if(isLive){const dd=myStats('day'),ww=myStats('week'),R=rankRun(),v={day:{date:day(today),...pubSt(dd)},week:{start:weekKey(),...pubSt(ww)},rank:VIS.rank?R.rank:null,lv:VIS.lv?xpCalc().lv:null,pic:VIS.pic&&myPic||null,bday:VIS.bday&&myBday||null,vis:VIS,updated:fs.serverTimestamp()};await fs.updateDoc(ref,v);if(joined){const{bday,...o}=v;await fs.setDoc(oref,{name:d.name,code:VIS.add?myCode:null,...o})}}
   if(joined){const q=await fs.getDocs(fs.query(fs.collection(db,'open'),fs.limit(300)));openLive=q.docs.filter(x=>x.id!=uid).map(x=>{const o=x.data();return {id:x.id,name:o.name,pic:o.pic,code:o.code,vis:o.vis,rank:o.rank,lv:o.lv,day:o.day?.date==day(today)?o.day:{},week:o.week?.start==weekKey()?o.week:{}}})}else openLive=null;
@@ -897,7 +897,7 @@ let profDone=ls('ttprof',false),profChecked=false,obPic='';
 let demoOb=DEMO&&!ls('ttskipob',false)&&!ls('ttdemoacc',false)?'welcome':null;
 const onbStep=()=>DEMO?demoOb:(!token&&!wasIn)?'welcome':(fbUser&&profChecked&&!profDone)?'profile':(token&&!profChecked&&!profDone)?'wait':null;
 async function profLoad(){const {fs,db}=FB,uid=fbUser.uid,ref=fs.doc(db,'private',uid,'data','profile');
- try{const x=(await fs.getDoc(ref)).data();if(x&&x.bday){myBday=x.bday;profDone=true}else if(myBday&&ls('ttprof',false)){await fs.setDoc(ref,{bday:myBday});profDone=true}}catch(e){console.warn('profile',e.code)}
+ try{const x=(await fs.getDoc(ref)).data();if(!x?.bday&&!myBday)myBday=(await fs.getDoc(fs.doc(db,'users',uid))).data()?.bday||null;if(x&&x.bday){myBday=x.bday;profDone=true}else if(myBday){await fs.setDoc(ref,{bday:myBday});profDone=true}}catch(e){console.warn('profile',e.code)}
  lsSet('ttbday',myBday);lsSet('ttprof',profDone);profChecked=true}
 function onb_(st){
  if(st=='wait')return `<section class="cd tcard onb"><p class="mu" style="margin:0">loading your profile…</p></section>`;
@@ -970,11 +970,11 @@ const lsR=k=>{try{return JSON.parse(localStorage.getItem(k),(_,v)=>typeof v=='st
 function tokDrop(){lsJ('tttok')}
 let wasIn=!!lsR('ttwas');
 const setAuth=on=>{$('#login').textContent=on?'sign out':wasIn?'refresh':'sign in with google'};
-async function load(){setTimeout(()=>{if(token&&!profChecked){profChecked=true;if(!fbUser)profDone=true;render()}},9000);try{D=LIVE=await live();isLive=true;await histMerge().catch(()=>{});lsJ('ttdata',D);render()}catch(e){const c=wasIn&&lsR('ttdata');isLive=!!c;setAuth(!!token);D=c||startD();render();$('#note').textContent='couldn’t load google health ('+esc(e.message)+') – showing nothing'}}
+async function load(){setTimeout(()=>{if(token&&!profChecked){profChecked=true;if(!fbUser)profDone=true;render()}},6000);try{D=LIVE=await live();isLive=true;await histMerge().catch(()=>{});lsJ('ttdata',D);render()}catch(e){const c=wasIn&&lsR('ttdata');isLive=!!c;setAuth(!!token);D=c||startD();render();$('#note').textContent='couldn’t load google health ('+esc(e.message)+') – showing nothing'}}
 $('#login').onclick=()=>{
  if(token){try{google.accounts.oauth2.revoke(token,()=>{})}catch(e){}token=null;tokDrop();lsJ('ttdata');lsJ('ttwas');lsJ('tthint');wasIn=false;profChecked=false;profDone=false;lsSet('ttprof',false);if(FB)FB.au.signOut(FB.auth);setAuth(false);D=startD();isLive=false;render();return}
  if(!window.google){$('#note').textContent='google sign-in isn’t available here';return}
- tc=tc||google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPES,login_hint:lsR('tthint')||undefined,callback:r=>{if(r.access_token){token=r.access_token;lsJ('tttok',{t:token,exp:Date.now()+(+r.expires_in||3600)*1000-120000});lsJ('ttwas',1);wasIn=true;setAuth(true);load().then(()=>fbSignIn(token))}}});
+ tc=tc||google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPES,login_hint:lsR('tthint')||undefined,callback:r=>{if(r.access_token){token=r.access_token;lsJ('tttok',{t:token,exp:Date.now()+(+r.expires_in||3600)*1000-120000});lsJ('ttwas',1);wasIn=true;setAuth(true);fbSignIn(token);load()}}});
  tc.requestAccessToken({prompt:''});
 };
 setInterval(()=>{const k=lsR('tttok');if(token&&k&&k.exp<Date.now()){token=null;tokDrop();setAuth(false);$('#note').textContent='session ended – tap refresh to update';return}if(token&&!document.hidden)load().then(()=>{if(fbUser)fbSync()})},600000);
