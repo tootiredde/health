@@ -272,6 +272,7 @@ body.onbm .tabs,body.onbm #lvbtn,body.onbm .rt,body.onbm .foot{visibility:hidden
 <script>
 {
 const CLIENT_ID='707848393653-6qiosbl5hbnfm2der9qplmv8756ca38s.apps.googleusercontent.com';
+const TOK='https://tok-707848393653.europe-west1.run.app'; // Server, der den Google-Zugang erneuert
 const SCOPES='openid email profile '+['activity_and_fitness.readonly','sleep.readonly','health_metrics_and_measurements.readonly'].map(s=>'https://www.googleapis.com/auth/googlehealth.'+s).join(' ');
 const API='https://health.googleapis.com/v4/users/me/dataTypes/',FAM='users/me/dataSourceFamilies/google-wearables';
 const $=s=>document.querySelector(s),esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -658,7 +659,7 @@ async function fbInit(){if(FB)return FB;try{const [a,au,fs]=await Promise.all(['
  const app=a.initializeApp(FBCFG);FB={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};
  au.onAuthStateChanged(FB.auth,u=>{fbUser=u;if(u?.email)lsJ('tthint',u.email);if(u)fbSync();else{friendsLive=null;if(tab=='friends')render()}});return FB}catch(e){return null}}
 const weekKey=()=>day(monday());
-async function fbSignIn(tok){const f=await fbInit();if(!f)return;try{await f.au.signInWithCredential(f.auth,f.au.GoogleAuthProvider.credential(null,tok))}catch(e){console.warn('firebase sign-in',e.code)}}
+async function fbSignIn(tok,idt){const f=await fbInit();if(!f)return;try{await f.au.signInWithCredential(f.auth,f.au.GoogleAuthProvider.credential(idt||null,tok))}catch(e){console.warn('firebase sign-in',e.code)}}
 async function fbSync(){const {fs,db}=FB,uid=fbUser.uid,ref=fs.doc(db,'users',uid);
  if(!profChecked){await profLoad();render()}
  try{const snap=await fs.getDoc(ref);let d=snap.exists()?snap.data():null;
@@ -708,7 +709,7 @@ function settings_(){const left=nameLeft();
   <div class="stp">${av(myName||'you',myPic,112)}<div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start"><label class="pill" style="cursor:pointer">${myPic?'change photo':'add photo'}<input type="file" id="pfile" accept="image/*" hidden></label>${myPic?'<button type="button" class="pill" id="prm">remove photo</button>':''}<span class="mu" style="font-size:13px">friends see it in the ranking</span></div><div style="margin-left:auto">${(()=>{const R=rankRun(),X=xpCalc();return rankLv(R.rank,X.lv,X.xp/X.need)})()}</div></div>
   <form id="pname" style="margin-top:32px"><label class="lbl" for="pn" style="display:block;margin:0 0 8px">name</label><div style="display:flex;gap:10px;flex-wrap:wrap"><input id="pn" name="n" class="fin" maxlength="16" value="${esc(myName)}" placeholder="your name" ${left?'disabled':''}><button class="pill" type="submit" ${left?'disabled':''}>save</button></div>
   <p class="mu" id="pmsg" style="font-size:13px;margin:8px 0 0">${left?`you can change your name again in ${left} day${left>1?'s':''}`:`you can change your name once every ${NAMEDAYS} days`}</p></form>
-  <form id="pbday" style="margin-top:28px"><label class="lbl" for="pb" style="display:block;margin:0 0 8px">birthday</label><div style="display:flex;gap:10px;flex-wrap:wrap"><input id="pb" name="b" type="date" class="fin" value="${esc(myBday||'')}" max="${day(today)}" ${profDone?'disabled':''}>${profDone?'':'<button class="pill" type="submit">save</button>'}</div><p class="mu" id="bmsg" style="font-size:13px;margin:8px 0 0">${profDone?'set when you signed up – can’t be changed':''}</p></form></section>
+  <form id="pbday" style="margin-top:28px"><label class="lbl" for="pb" style="display:block;margin:0 0 8px">birthday</label><div style="display:flex;gap:10px;flex-wrap:wrap"><input id="pb" name="b" type="date" class="fin" value="${esc(myBday||'')}" max="${day(today)}"><button class="pill" type="submit">save</button></div><p class="mu" id="bmsg" style="font-size:13px;margin:8px 0 0"></p></form></section>
  <section class="cd tcard" style="grid-column:span 5;align-self:start"><p class="lbl" style="margin:0 0 16px">appearance</p><nav class="seg" aria-label="appearance" style="display:inline-flex">${modes.map(m=>`<button type="button" data-md="${m}" aria-pressed="${m==mode}">${m}</button>`).join('')}</nav><p class="mu" style="font-size:13px;margin:12px 0 0">auto follows your computer</p></section>
  <section class="cd tcard" style="grid-column:8/span 5;align-self:start"><p class="lbl" style="margin:0 0 4px">what others see</p>${VISK.map(([k,l])=>`<label class="mrw tg"><span>${l}</span><input type="checkbox" data-vis="${k}" ${VIS[k]!==false?'checked':''}></label>`).join('')}
   <p class="lbl" style="margin:22px 0 4px">friend requests</p><label class="mrw tg"><span>show an add button on my profile</span><input type="checkbox" data-vis="add" ${VIS.add?'checked':''}></label><p class="mu" style="font-size:13px;margin:8px 0 0">hidden things aren’t uploaded – friends and the open ranking never get them</p></section></div>`}
@@ -719,7 +720,7 @@ function settingsWire(){const msg=t=>$('#pmsg').textContent=t;
   c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);let u=c.toDataURL('image/jpeg',.8);if(u.length>58000)u=c.toDataURL('image/jpeg',.5);await saveProfile({pic:u});render()}catch(x){msg('couldn’t use that image')}};
  document.querySelectorAll('[data-vis]').forEach(c=>c.onchange=()=>{VIS[c.dataset.vis]=c.checked;lsSet('ttvis',VIS);if(fbUser&&FB)fbSync()});
  document.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{mode=b.dataset.md;try{localStorage.setItem('ttmode',mode)}catch(e){}applyMode();render()});
- $('#pbday').onsubmit=async e=>{e.preventDefault();if(profDone)return;const v=e.target.b.value||null;myBday=v;lsSet('ttbday',v);try{if(fbUser&&FB)await FB.fs.updateDoc(FB.fs.doc(FB.db,'users',fbUser.uid),{bday:VIS.bday?v:null});$('#bmsg').textContent=v?'birthday saved':'birthday removed'}catch(x){$('#bmsg').textContent='couldn’t save ('+(x.code||x.message)+')'}};
+ $('#pbday').onsubmit=async e=>{e.preventDefault();const v=e.target.b.value||null;if(!v)return;myBday=v;lsSet('ttbday',v);try{if(fbUser&&FB){await FB.fs.setDoc(FB.fs.doc(FB.db,'private',fbUser.uid,'data','profile'),{bday:v});await FB.fs.updateDoc(FB.fs.doc(FB.db,'users',fbUser.uid),{bday:VIS.bday?v:null})}render();$('#bmsg').textContent=v?'birthday saved':'birthday removed'}catch(x){$('#bmsg').textContent='couldn’t save ('+(x.code||x.message)+')'}};
  const rm=$('#prm');if(rm)rm.onclick=async()=>{await saveProfile({pic:''});render()}}
 // --- Profil: Rang + Level, auch für andere im Ranking ---
 // --- Privatsphäre: was andere sehen ---
@@ -907,7 +908,7 @@ function onb_(st){
   <form id="obf"><div class="stp" style="margin-bottom:24px"><span id="obav">${av(myName||'you',obPic||myPic,88)}</span><label class="pill" style="cursor:pointer">add photo<input type="file" id="obfile" accept="image/*" hidden></label><span class="mu" style="font-size:13px">optional</span></div>
   <label class="lbl" for="obn" style="display:block;margin:0 0 8px">name</label><input id="obn" name="n" class="fin" maxlength="16" required value="${esc(myName)}" style="width:100%">
   <label class="lbl" for="obb" style="display:block;margin:20px 0 8px">birthday</label><input id="obb" name="b" type="date" class="fin" required value="${esc(myBday||'')}" max="${day(addD(today,-365*10))}" style="width:100%">
-  <p class="mu" style="font-size:13px;margin:8px 0 0">can’t be changed later – it sets your age for body age</p>
+  <p class="mu" style="font-size:13px;margin:8px 0 0">sets your age for body age – you can change it in settings</p>
   <button type="submit" class="pill onbgo" style="margin-top:28px">done</button><p class="mu" id="obmsg" style="font-size:13px;margin:10px 0 0;text-align:center"></p></form></section>`}
 function onbWire(st){
  const rq=$('#obreq');if(rq)rq.onsubmit=e=>{e.preventDefault();const em=e.target.e.value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$('#obrm').textContent='enter a valid email';return}
@@ -968,16 +969,20 @@ let tc=null;
 const lsJ=(k,v)=>{try{v===undefined?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const lsR=k=>{try{return JSON.parse(localStorage.getItem(k),(_,v)=>typeof v=='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(v)?new Date(v):v)}catch(e){return null}};
 function tokDrop(){lsJ('tttok')}
+const srv=async b=>{const r=await fetch(TOK,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j};
+const tokSet=j=>{token=j.access_token;lsJ('tttok',{t:token,exp:Date.now()+(+j.expires_in||3600)*1000-120000});lsJ('ttwas',1);wasIn=true;setAuth(true)};
+// still neuen Zugang holen, solange man bei Firebase angemeldet ist
+async function srvRefresh(){if(!wasIn)return false;try{const f=await fbInit();if(!f)return false;await f.auth.authStateReady();if(!f.auth.currentUser)return false;tokSet(await srv({action:'refresh',idToken:await f.auth.currentUser.getIdToken()}));return true}catch(e){console.warn('refresh',e.message);return false}}
 let wasIn=!!lsR('ttwas');
 const setAuth=on=>{$('#login').textContent=on?'sign out':wasIn?'refresh':'sign in with google'};
 async function load(){setTimeout(()=>{if(token&&!profChecked){profChecked=true;if(!fbUser)profDone=true;render()}},6000);try{D=LIVE=await live();isLive=true;await histMerge().catch(()=>{});lsJ('ttdata',D);render()}catch(e){const c=wasIn&&lsR('ttdata');isLive=!!c;setAuth(!!token);D=c||startD();render();$('#note').textContent='couldn’t load google health ('+esc(e.message)+') – showing nothing'}}
 $('#login').onclick=()=>{
- if(token){try{google.accounts.oauth2.revoke(token,()=>{})}catch(e){}token=null;tokDrop();lsJ('ttdata');lsJ('ttwas');lsJ('tthint');wasIn=false;profChecked=false;profDone=false;lsSet('ttprof',false);if(FB)FB.au.signOut(FB.auth);setAuth(false);D=startD();isLive=false;render();return}
+ if(token){if(fbUser)fbUser.getIdToken().then(t=>srv({action:'revoke',idToken:t})).catch(()=>{});try{google.accounts.oauth2.revoke(token,()=>{})}catch(e){}token=null;tokDrop();lsJ('ttdata');lsJ('ttwas');lsJ('tthint');wasIn=false;profChecked=false;profDone=false;lsSet('ttprof',false);if(FB)FB.au.signOut(FB.auth);setAuth(false);D=startD();isLive=false;render();return}
  if(!window.google){$('#note').textContent='google sign-in isn’t available here';return}
- tc=tc||google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPES,login_hint:lsR('tthint')||undefined,callback:r=>{if(r.access_token){token=r.access_token;lsJ('tttok',{t:token,exp:Date.now()+(+r.expires_in||3600)*1000-120000});lsJ('ttwas',1);wasIn=true;setAuth(true);fbSignIn(token);load()}}});
- tc.requestAccessToken({prompt:''});
+ tc=tc||google.accounts.oauth2.initCodeClient({client_id:CLIENT_ID,scope:SCOPES,ux_mode:'popup',login_hint:lsR('tthint')||undefined,callback:async r=>{if(!r.code)return;try{const j=await srv({action:'code',code:r.code});tokSet(j);fbSignIn(token,j.id_token);load();if(j.norefresh)$('#note').textContent='to stay signed in, sign out and in once more'}catch(e){$('#note').textContent='sign-in failed ('+esc(e.message)+')'}}});
+ tc.requestCode();
 };
-setInterval(()=>{const k=lsR('tttok');if(token&&k&&k.exp<Date.now()){token=null;tokDrop();setAuth(false);$('#note').textContent='session ended – tap refresh to update';return}if(token&&!document.hidden)load().then(()=>{if(fbUser)fbSync()})},600000);
+setInterval(async()=>{const k=lsR('tttok');if(token&&k&&k.exp<Date.now()){if(await srvRefresh())return load();token=null;tokDrop();setAuth(false);$('#note').textContent='session ended – tap refresh to update';return}if(token&&!document.hidden)load().then(()=>{if(fbUser)fbSync()})},600000);
 fbInit();
 const modes=['auto','light','dark'];let mode='light';try{mode=localStorage.getItem('ttmode')||'light'}catch(e){}
 const applyMode=()=>{if(mode=='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',mode)};
@@ -985,7 +990,7 @@ const applyMode=()=>{if(mode=='auto')document.documentElement.removeAttribute('d
 applyMode();if(!ls('ttskipob',false))intro();
 {const k=lsR('tttok'),c=wasIn&&lsR('ttdata');
  if(k&&k.exp>Date.now()){token=k.t;isLive=!!c;D=c||startD();render();setAuth(true);load()}
- else{tokDrop();isLive=!!c;D=c||startD();render();setAuth(false);if(c)$('#note').textContent='showing your last data – tap refresh to update'}}
+ else{tokDrop();isLive=!!c;D=c||startD();render();setAuth(false);srvRefresh().then(ok=>{if(ok)load();else if(c)$('#note').textContent='showing your last data – tap refresh to update'})}}
 }
 </script>
 </body>
