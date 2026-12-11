@@ -57,7 +57,7 @@ main{max-width:1380px;margin:0 auto;padding:0 max(4vw,24px) 72px}
 .lbl{font-size:16px;font-weight:600;color:var(--mu);margin:0 0 14px}
 </style>
 <main>
- <div class="head"><div><div class="d1" id="d1">–</div><div class="d2" id="d2">–</div></div><div class="src" id="src">sample data</div></div>
+ <div class="head"><div><div class="d1" id="d1">–</div><div class="d2" id="d2">–</div></div><div class="src" id="src"></div></div>
  <div id="view"></div>
 </main>
 
@@ -228,7 +228,7 @@ main{padding-top:10px}
 @media(max-width:700px){
  .top{grid-template-columns:auto 1fr auto;gap:10px 12px;padding:12px 16px 6px;background:var(--paper)}
  .top>div:first-child{display:contents!important}
- .g12>.mini{grid-column:span 6!important;min-height:120px}.mini .v{font-size:34px}
+ .g12>.mini{grid-column:span 6!important;min-height:120px}.g12>.mini[data-m=vo2]{grid-column:1/-1!important}.mini .v{font-size:34px}
  #lvbtn{grid-column:1;grid-row:1}.lvdots.sm{width:40px;height:40px}
  .wm{grid-column:2;grid-row:1;justify-self:center;height:18px}
  .rt{grid-column:3;grid-row:1;gap:8px}
@@ -260,7 +260,7 @@ main{padding-top:10px}
  .lbr{gap:10px}
 }
 </style>
-<div class="foot mu" id="note">sample data – sign in with google to see your own</div>
+<div class="foot mu" id="note"></div>
 
 <script>
 {
@@ -281,6 +281,10 @@ $('#d2').textContent=today.toLocaleDateString('en-GB',{day:'numeric',month:'long
 const MAXHR=197;
 
 // --- Beispieldaten ---
+const DEMO=!!window.TT_DEMO;
+function emptyD(){const n=90,days=[...Array(n).keys()].map(i=>addD(today,i-n+1)),z=()=>days.map(()=>null);
+ return {days,steps:z(),hrv:z(),rhr:z(),sleepMin:z(),sleepSt:z(),sleepBW:z(),hr:[],cardio:z(),vo2:z(),weight:z(),breath:z(),fat:z(),sleep:null}}
+const startD=()=>DEMO?sample():emptyD();
 function sample(){
  const n=90,days=[...Array(n).keys()].map(i=>addD(today,i-n+1));
  const steps=days.map((_,i)=>i==n-1?324:Math.round(9000+3500*Math.sin(i/4)+1500*Math.cos(i/9)));
@@ -405,7 +409,7 @@ function today_(){
    <section class="cd mini" style="grid-column:span 3" role="button" tabindex="0" data-m="heart" aria-label="heart rate details"><div class="row"><span class="mu">cardio load</span><span class="v num">${cl}</span></div><div style="margin-top:auto">${arc(cl/21)}</div></section>
   ${tile('breath','breathing',br!=null?dec(br):null,'/min')}${tile('fat','body fat',ft!=null?dec(ft):null,'%')}
   <section class="cd mini" style="grid-column:span 4" role="button" tabindex="0" data-m="vo2" aria-label="vo2max details"><div class="row"><span style="font-size:17px;font-weight:500" class="mu">vo2max</span><span style="font-size:17px;font-weight:500">${vo2==null?'':vScale.filter(([v])=>vo2>=v).at(-1)?.[1]??'low'}</span></div>
-   <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:10px"><div><span class="big num">${vo2!=null?Math.round(vo2):'–'}</span><span class="mu" style="font-size:20px;margin-left:8px">ml/kg/min</span></div>${vo2!=null&&vo2old!=null?`<div style="text-align:right"><div class="mu">90 days</div><div class="num" style="font-size:30px;font-weight:500">${vo2-vo2old>=0?'+':''}${dec(vo2-vo2old)}</div></div>`:''}</div>
+   <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin-top:10px"><div style="white-space:nowrap"><span class="big num">${vo2!=null?Math.round(vo2):'–'}</span><span class="mu" style="font-size:20px;margin-left:8px">ml/kg/min</span></div>${vo2!=null&&vo2old!=null?`<div style="text-align:right"><div class="mu">90 days</div><div class="num" style="font-size:30px;font-weight:500">${vo2-vo2old>=0?'+':''}${dec(vo2-vo2old)}</div></div>`:''}</div>
    <div class="scale" aria-hidden="true">${[...Array(28).keys()].map(i=>`<i style="background:${i==vpos?'var(--ink)':i<vpos?'color-mix(in srgb,var(--ink) 45%,var(--fog))':'var(--fog)'}"></i>`).join('')}</div>
    <div style="display:flex;justify-content:space-around;font-size:15px" class="mu">${vScale.map(([,l])=>`<span>${l}</span>`).join('')}</div></section>
   <section class="cd tcard" style="grid-column:span 4" role="button" tabindex="0" data-m="steps" aria-label="step streak details"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:22px;font-weight:600"><span class="num">${stk.n}</span> day streak</span><span class="mu">best ${stk.best}</span></div>
@@ -506,13 +510,13 @@ function bodySvg(side,load){const vb=side=='front'?'0 95 727 1280':'718 95 727 1
  for(const [k,ps] of Object.entries(BODY[side])){const x=load[k]||0,base=k=='hair'?'var(--bhair)':'var(--bfill)';
   for(const d of ps){o+=`<path d="${d}" fill="${base}" stroke="var(--paper)" stroke-width="1.2"/>`;if(x>.02)o+=`<path d="${d}" fill="#C43E1C" fill-opacity="${(.25+.75*x).toFixed(2)}"/>`}}
  return `<figure class="fig2"><svg viewBox="${vb}" aria-hidden="true">${o}</svg><figcaption class="mu">${side}</figcaption></figure>`}
-function bodyCard(){const M=APP?.muscles||MUSCLE_SAMPLE,l=M.load;
+function bodyCard(){const M=APP?.muscles||(DEMO?MUSCLE_SAMPLE:{load:{},from:{}}),l=M.load;
  const rows=MG.map(([g,ms])=>{const top=ms.reduce((a,m)=>(l[m]||0)>(l[a]||0)?m:a,ms[0]);return [g,l[top]||0,M.from[g]||M.from[top]]}).sort((a,b)=>b[1]-a[1]);
  return `<section class="cd tcard bodyc" style="grid-column:span 7" aria-label="muscles still recovering"><p class="lbl" style="margin:0;grid-column:1/-1">muscles still recovering</p>
   <div class="bodies" role="img" aria-label="body map: ${rows.filter(r=>r[1]>.2).map(r=>r[0]).join(', ')}">${bodySvg('front',l)}${bodySvg('back',l)}</div>
   <div><div class="bscale mu"><span>fresh</span><i></i><span>tired</span></div>
   ${rows.map(([g,x,f])=>`<div class="mrw"><div><div>${g}</div><div class="mu" style="font-size:12px">${f?'from '+esc(f):'not trained lately'}</div></div><span class="num" style="font-size:14px;color:${x>.35?'#C43E1C':'var(--mu)'}">${x<.05?'fresh':Math.round((1-x)*100)+' %'}</span></div>`).join('')}
-  ${APP?'':'<p class="mu" style="font-size:12px;margin:12px 0 0">example – your workouts arrive with the icloud sync</p>'}</div></section>`}
+  ${APP?'':`<p class="mu" style="font-size:12px;margin:12px 0 0">${DEMO?'example – your workouts arrive from the app':'your workouts arrive from the tootired app'}</p>`}</div></section>`}
 // --- Detailansicht (wie MetricDetail in der App) ---
 let detail=null,rng=30,selI=null;
 const MK=['heart','sleep','hrv','rhr','steps','weight'];
@@ -682,7 +686,7 @@ function settingsWire(){const msg=t=>$('#pmsg').textContent=t;
 const VISK=[['pic','photo'],['rank','rank'],['lv','level'],['steps','steps'],['sleep','sleep'],['recovery','recovery'],['cardio','cardio'],['bday','birthday']];
 let VIS=Object.assign({pic:true,rank:true,lv:true,steps:true,sleep:true,recovery:true,cardio:true,bday:true,add:true},ls('ttvis',{}));
 const pubSt=o=>Object.fromEntries(Object.entries(o).filter(([k])=>VIS[k]!==false));
-const isFriend=x=>x.id?myFriends.includes(x.id):FRIENDS_SAMPLE.some(f=>f.name==x.name);
+const isFriend=x=>x.id?myFriends.includes(x.id):DEMO&&FRIENDS_SAMPLE.some(f=>f.name==x.name);
 let LB=[];
 function rankLv(rank,lv,p){return `<div class="prl"><div class="prc"><span class="rk big rk${(rank||'C')[0]}">${esc(rank||'–')}</span><span class="mu">rank</span></div><div class="prc"><span class="lvdots"><span class="well"></span>${ringSvg(p)}<span class="num">${lv??'–'}</span></span><span class="mu">level</span></div></div>`}
 function profPop(x){const vs=x.me?VIS:(x.vis||{}),sh=k=>vs[k]!==false,me=x.me,R=me?rankRun():null,X=me?xpCalc():null,nm=me?(myName||'you'):x.name,pic=me?myPic:x.pic,per=fper=='week'?'this week':'today';
@@ -692,7 +696,7 @@ function profPop(x){const vs=x.me?VIS:(x.vis||{}),sh=k=>vs[k]!==false,me=x.me,R=
   ${me?'':isFriend(x)?'<p class="mu" style="margin:20px 0 0">friends</p>':vs.add===false?'<p class="mu" style="margin:20px 0 0">doesn’t take friend requests</p>':`<button type="button" class="pill" id="ppadd" style="margin-top:20px">add friend</button><p class="mu" id="ppmsg" style="font-size:13px;margin:8px 0 0"></p>`}
   <button type="button" class="pill" id="ppok" style="margin-top:22px">close</button></div>`;
  document.body.appendChild(el);const ok=$('#ppok'),ad=$('#ppadd');if(ad)ad.onclick=async()=>{const m=$('#ppmsg');if(!fbUser||!x.code){m.textContent=fbUser?'can’t add this person':'sign in with google first';return}ad.disabled=true;m.textContent='…';try{m.textContent=await fbAdd(x.code)}catch(e){m.textContent='couldn’t add ('+(e.code||e.message)+')';ad.disabled=false}};ok.focus();const close=()=>el.remove();ok.onclick=close;el.onclick=e=>{if(e.target==el)close()};el.onkeydown=e=>{if(e.key=='Escape')close()}}
-function friends_(){const R=rankRun(),X=xpCalc(),me={name:'you',pic:myPic,me:true,rank:R.rank,lv:X.lv,...myStats()},list=fscope=='open'?(fbUser?(joined?openLive||[]:null):OPEN_SAMPLE):(friendsLive||FRIENDS_SAMPLE),all=[me,...(list||[]).map(x=>({id:x.id,name:x.name,pic:x.pic,code:x.code,vis:x.vis,rank:x.rank,lv:x.lv,...x[fper]}))],[k,,f]=FMET.find(m=>m[0]==fmet),per=fper=='week'?'this week · since monday':'today';
+function friends_(){const R=rankRun(),X=xpCalc(),me={name:'you',pic:myPic,me:true,rank:R.rank,lv:X.lv,...myStats()},list=fscope=='open'?(fbUser?(joined?openLive||[]:null):(DEMO?OPEN_SAMPLE:[])):(friendsLive||(DEMO?FRIENDS_SAMPLE:[])),all=[me,...(list||[]).map(x=>({id:x.id,name:x.name,pic:x.pic,code:x.code,vis:x.vis,rank:x.rank,lv:x.lv,...x[fper]}))],[k,,f]=FMET.find(m=>m[0]==fmet),per=fper=='week'?'this week · since monday':'today';
  const rk=all.filter(x=>x[k]!=null).sort((a,b)=>b[k]-a[k]),mx=Math.max(...rk.map(x=>x[k]),1),pos=rk.findIndex(x=>x.me)+1,_=(LB=rk),ahead=pos>1?rk[pos-2]:null;
  const tag=x=>x.rank?`<span class="rk sm rk${x.rank[0]}">${esc(x.rank)}</span>`:'';
  const pod=[1,0,2].map(i=>rk[i]?{x:rk[i],i}:null).filter(Boolean);
@@ -702,7 +706,7 @@ function friends_(){const R=rankRun(),X=xpCalc(),me={name:'you',pic:myPic,me:tru
    :`<div class="lbr${x.me?' me':''}" data-pi="${i}" role="button" tabindex="0" style="--s:${Math.max(16,30-i*3)}px"><span class="num lbn">${i+1}</span>${av(x.name,x.pic,26)}<span class="lbname">${esc(x.name)} ${tag(x)}${x.lv?`<span class="mu" style="font-size:12px;margin-left:6px">lv ${x.lv}</span>`:''}</span><span class="num lbv">${f(x[k])}</span></div>`).join('')}</div>
   ${pos>1?`<p class="fme">${ahead?`<span class="num">${f(Math.max(0,ahead[k]-me[k])).replace(' pts','')}</span>${k=='steps'?' steps':' pts'} to pass ${esc(ahead.name)}`:''}</p>`:''}`;
  return `<div class="g12">${youCard()}<section class="cd tcard" style="grid-column:span 7;align-self:start">${head}${body}</section>
- <div class="col" style="grid-column:span 5">${(()=>{const q=fbUser?reqIn:REQ_SAMPLE;return q.length?`<section class="cd tcard"><p class="lbl" style="margin:0 0 4px">friend requests</p>${q.map(x=>`<div class="mrw">${av(x.name,x.pic,32)}<span style="flex:1">${esc(x.name)}</span><button type="button" class="pill" style="min-height:32px;padding:4px 14px" data-acc="${esc(x.id)}">accept</button><button type="button" class="pill" style="min-height:32px;padding:4px 14px" data-dec="${esc(x.id)}">decline</button></div>`).join('')}<p class="mu" id="rqmsg" style="font-size:13px;margin:8px 0 0">they only see your stats after you accept</p></section>`:''})()}<section class="cd tcard"><p class="lbl" style="margin:0 0 6px">your code</p><div class="fcode num">${fbUser?esc(myCode||'…'):'–'}</div><p class="mu" style="font-size:13px;margin:6px 0 0">${fbUser?'send it to a friend – you accept their request':'sign in with google to get your code'}</p></section>
+ <div class="col" style="grid-column:span 5">${(()=>{const q=fbUser?reqIn:(DEMO?REQ_SAMPLE:[]);return q.length?`<section class="cd tcard"><p class="lbl" style="margin:0 0 4px">friend requests</p>${q.map(x=>`<div class="mrw">${av(x.name,x.pic,32)}<span style="flex:1">${esc(x.name)}</span><button type="button" class="pill" style="min-height:32px;padding:4px 14px" data-acc="${esc(x.id)}">accept</button><button type="button" class="pill" style="min-height:32px;padding:4px 14px" data-dec="${esc(x.id)}">decline</button></div>`).join('')}<p class="mu" id="rqmsg" style="font-size:13px;margin:8px 0 0">they only see your stats after you accept</p></section>`:''})()}<section class="cd tcard"><p class="lbl" style="margin:0 0 6px">your code</p><div class="fcode num">${fbUser?esc(myCode||'…'):'–'}</div><p class="mu" style="font-size:13px;margin:6px 0 0">${fbUser?'send it to a friend – you accept their request':'sign in with google to get your code'}</p></section>
   <section class="cd tcard"><p class="lbl" style="margin:0 0 12px">add a friend</p><form id="fadd" class="chip add" style="width:100%"><input name="c" placeholder="friend code, e.g. jonas-4fq" aria-label="friend code" autocomplete="off" style="flex:1;width:auto"><button type="submit" aria-label="add friend">+</button></form><p class="mu" id="fmsg" style="font-size:13px;margin:10px 0 0"></p>${friendsLive&&friendsLive.length?`<div style="margin-top:8px">${friendsLive.map(x=>`<div class="mrw"><span>${esc(x.name)}</span><button type="button" class="pill" style="min-height:32px;padding:4px 12px" data-unf="${esc(x.id)}" aria-label="remove ${esc(x.name)}">remove</button></div>`).join('')}</div>`:''}</section>
   <section class="cd tcard"><p class="lbl" style="margin:0 0 6px">open ranking</p><p class="mu" style="font-size:14px;margin:0 0 14px">compare with people who aren’t your friends. everyone who joined sees your first name, rank, level and points.</p><button type="button" class="pill" data-join="${joined?0:1}">${joined?'leave open ranking':'join open ranking'}</button></section>
 </div></div>`}
@@ -714,7 +718,7 @@ function friendsWire(){document.querySelectorAll('[data-acc],[data-dec]').forEac
  document.querySelectorAll('[data-join]').forEach(b=>b.onclick=async()=>{if(!fbUser){$('#note').textContent='sign in with google first';return}b.disabled=true;try{await fbJoin(b.dataset.join=='1')}catch(x){$('#note').textContent='couldn’t change ('+esc(x.code||x.message)+')'}});
  const bf=$('#fbday');if(bf)bf.onsubmit=async e=>{e.preventDefault();const v=e.target.b.value;if(!fbUser){$('#note').textContent='sign in with google first';return}try{await FB.fs.updateDoc(FB.fs.doc(FB.db,'users',fbUser.uid),{bday:v||null});myBday=v||null;$('#note').textContent='birthday saved'}catch(x){$('#note').textContent='couldn’t save ('+esc(x.code||x.message)+')'}};
  document.querySelectorAll('[data-unf]').forEach(b=>b.onclick=()=>fbRemove(b.dataset.unf));
- if(fscope=='open'&&!fbUser)$('#note').textContent='example ranking – sign in with google to join';else if(!friendsLive)$('#note').textContent='example friends – sign in with google to see yours';else if(!friendsLive.length)$('#note').textContent='no friends yet – share your code'}
+ if(fscope=='open'&&!fbUser)$('#note').textContent=DEMO?'example ranking – sign in with google to join':'sign in with google to join';else if(!friendsLive)$('#note').textContent=DEMO?'example friends – sign in with google to see yours':'sign in with google to see your friends';else if(!friendsLive.length)$('#note').textContent='no friends yet – share your code'}
 // --- Daten aus der App (über Firebase, privat) : log · plan · goals ---
 let APP=null;
 const APP_SAMPLE=(()=>{const d=n=>{const x=new Date(today);x.setDate(x.getDate()+n);return x},iso=n=>d(n).toISOString(),ds=n=>day(d(n));
@@ -726,7 +730,8 @@ const APP_SAMPLE=(()=>{const d=n=>{const x=new Date(today);x.setDate(x.getDate()
   habits:[{id:'pushups',name:'100 push-ups'},{id:'journal',name:'journal'},{id:'plank',name:'plank'},{id:'read',name:'read a book'}],
   habitDays:[...Array(60).keys()].map(i=>({day:ds(-i),done:i==0?['pushups','plank']:i==17?['journal']:['pushups','journal','plank','read']})),
   muscles:{load:MUSCLE_SAMPLE.load,from:{quadriceps:'run · yesterday',calves:'run · yesterday',hamstring:'run · yesterday',upperBack:'gym · 2 days ago'}}}})();
-const A=()=>APP||APP_SAMPLE;
+const APP_EMPTY={at:null,workouts:[],plan:[],goals:[],habits:[],habitDays:[],muscles:null};
+const A=()=>APP||(DEMO?APP_SAMPLE:APP_EMPTY);
 const hms=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
 const paceOf=w=>w.km>0&&w.sec>0?hms(w.sec/w.km)+' /km':'';
 function habitStreak(a){const all=a.habits.map(h=>h.id),m=new Map(a.habitDays.map(x=>[x.day,x.done]));let n=0,i=0;const full=k=>{const d=m.get(k);return d&&all.every(h=>d.includes(h))};
@@ -738,7 +743,7 @@ function log_(){const a=A(),ws=a.workouts,mon=monday(),wk=ws.filter(w=>new Date(
   <section class="cd mini" style="grid-column:span 3"><span class="mu">longest run</span><div style="margin-top:auto"><span class="v num">${dec(Math.max(0,...ws.filter(w=>w.kind=='run').map(w=>w.km)))}</span><span class="mu" style="margin-left:6px">km</span></div></section>
   <section class="cd mini" style="grid-column:span 3"><span class="mu">workouts · 12 months</span><div style="margin-top:auto"><span class="v num">${ws.length}</span></div></section>
   <section class="cd tcard" style="grid-column:1/-1">${Object.entries(by).map(([m,l])=>`<p class="lbl" style="margin:18px 0 4px">${esc(m)}</p>${l.map(w=>{const d=new Date(w.date);return `<div class="wrow"><span class="wd"><b class="num">${d.getDate()}</b><span class="mu">${d.toLocaleDateString('en-GB',{weekday:'short'}).toLowerCase()}</span></span><span class="kic k-${w.kind=='run'||w.kind=='gym'?w.kind:'other'}" role="img" aria-label="${esc(w.kind)}" title="${esc(w.kind)}"></span><div class="wt"><div>${esc(w.title||w.kind)}</div><div class="mu" style="font-size:13px">${w.kind=='gym'&&w.ex.length?w.ex.map(e=>esc(e[0])+(e[3]?' '+dec(e[3])+' kg':'')).join(' · '):esc(w.weather||'')}</div></div><span class="num">${w.km>0?dec(w.km)+' km':''}</span><span class="num mu">${hms(w.sec)}</span><span class="num mu">${paceOf(w)}</span><span class="feel" aria-label="feeling ${w.feel} of 5">${w.feel?'●'.repeat(w.feel)+'<span style="opacity:.25">'+'●'.repeat(5-w.feel)+'</span>':''}</span></div>`}).join('')}`).join('')||'<p class="mu">no workouts yet</p>'}</section></div>`}
-function friendBdays(){const out=[];for(const x of (friendsLive||FRIENDS_SAMPLE)){if(!x.bday)continue;const [y,m,d]=x.bday.split('-').map(Number);let n=new Date(today.getFullYear(),m-1,d);if(n<today)n=new Date(today.getFullYear()+1,m-1,d);
+function friendBdays(){const out=[];for(const x of (friendsLive||(DEMO?FRIENDS_SAMPLE:[]))){if(!x.bday)continue;const [y,m,d]=x.bday.split('-').map(Number);let n=new Date(today.getFullYear(),m-1,d);if(n<today)n=new Date(today.getFullYear()+1,m-1,d);
  if(a_plan().some(e=>e.kind=='birthday'&&e.day==day(n)&&e.title.toLowerCase().includes(x.name)))continue;out.push({day:day(n),kind:'birthday',title:x.name+'’s birthday'+(y>1900?' · turns '+(n.getFullYear()-y):''),km:0,minute:0,duration:0,important:false,friend:1})}return out}
 const a_plan=()=>A().plan;
 function plan_(){const a={...A(),plan:[...A().plan,...friendBdays()]},evs=a.plan.filter(e=>e.day>=day(today)).sort((x,y)=>x.day<y.day?-1:1);
@@ -832,34 +837,34 @@ function rankCheck(){if(!D)return;const R=rankRun(),old=ls('ttrank',null);lsSet(
 function render(){
  lvHead();meHead();rankCheck();
  document.querySelector('.head').style.display=tab=='today'&&!detail?'':'none';
- if(['log','plan','stats'].includes(tab)){detail=null;$('#view').innerHTML=tab=='log'?log_():tab=='plan'?plan_():stats_();if(tab=='stats')progWire();$('#src').textContent=APP?'tootired app · synced '+clock(new Date(APP.at)):'sample data';$('#note').textContent=APP?'':fbUser?'no app data yet – open the app once with google health connected':'example data – sign in with google to see your app data';return}
+ if(['log','plan','stats'].includes(tab)){detail=null;$('#view').innerHTML=tab=='log'?log_():tab=='plan'?plan_():stats_();if(tab=='stats')progWire();$('#src').textContent=APP?'tootired app · synced '+clock(new Date(APP.at)):(DEMO?'sample data':'not signed in');$('#note').textContent=APP?'':fbUser?'no app data yet – open the app once with google health connected':(DEMO?'example data – sign in with google to see your app data':'sign in with google to see your app data');return}
  if(tab=='settings'){detail=null;$('#view').innerHTML=settings_();settingsWire();$('#src').textContent=fbUser?'synced with your account':'saved in this browser';$('#note').textContent=fbUser?'':'sign in with google so friends see it';return}
- if(tab=='friends'){detail=null;$('#view').innerHTML=friends_();$('#src').textContent=isLive?'google health':'sample data';$('#note').textContent='';friendsWire();return}
+ if(tab=='friends'){detail=null;$('#view').innerHTML=friends_();$('#src').textContent=isLive?'google health':(DEMO?'sample data':'not signed in');$('#note').textContent='';friendsWire();return}
  if(detail){$('#view').innerHTML=detail_();detailWire();return}
  if(tab=='news'){$('#view').innerHTML=news_();newsWire();$('#src').textContent='tagesschau · espn · apple podcasts';$('#note').textContent='articles open on the source site';return}
  $('#view').innerHTML=today_();
  document.querySelectorAll('[data-m]').forEach(el=>{el.onclick=()=>openD(el.dataset.m);el.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();openD(el.dataset.m)}}});
  [D.hr.map(p=>p[1]),D.sleepMin.slice(-30),D.hrv.slice(-30),D.rhr.slice(-30),D.steps.slice(-30),D.weight.slice(-30)].forEach((a,i)=>hill('#h'+i,a,i>0))
- $('#src').textContent=isLive?'google health · updated '+clock(new Date()):'sample data';
- $('#note').textContent=isLive?'live from google health · refreshes every 10 minutes while open':'sample data – sign in with google to see your own';
+ $('#src').textContent=isLive?'google health · updated '+clock(new Date()):(DEMO?'sample data':'not signed in');
+ $('#note').textContent=isLive?'live from google health · refreshes every 10 minutes while open':(DEMO?'sample data – sign in with google to see your own':'sign in with google to see your data');
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;detail=null;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x==b));render()});
 
 // --- Anmeldung ---
 let tc=null;
 const setAuth=on=>{$('#login').textContent=on?'sign out':'sign in with google'};
-async function load(){try{D=await live();isLive=true;render()}catch(e){isLive=false;setAuth(!!token);D=sample();render();$('#note').textContent='couldn’t load google health ('+esc(e.message)+') – showing sample data'}}
+async function load(){try{D=await live();isLive=true;render()}catch(e){isLive=false;setAuth(!!token);D=startD();render();$('#note').textContent='couldn’t load google health ('+esc(e.message)+') – showing nothing'}}
 $('#login').onclick=()=>{
- if(token){try{google.accounts.oauth2.revoke(token,()=>{})}catch(e){}token=null;if(FB)FB.au.signOut(FB.auth);setAuth(false);D=sample();isLive=false;render();return}
+ if(token){try{google.accounts.oauth2.revoke(token,()=>{})}catch(e){}token=null;if(FB)FB.au.signOut(FB.auth);setAuth(false);D=startD();isLive=false;render();return}
  if(!window.google){$('#note').textContent='google sign-in isn’t available here';return}
  tc=tc||google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPES,callback:r=>{if(r.access_token){token=r.access_token;setAuth(true);load().then(()=>fbSignIn(token))}}});
  tc.requestAccessToken({prompt:''});
 };
 setInterval(()=>{if(token&&!document.hidden)load().then(()=>{if(fbUser)fbSync()})},600000);
 fbInit();
-const modes=['auto','light','dark'];let mode='auto';try{mode=localStorage.getItem('ttmode')||'auto'}catch(e){}
+const modes=['auto','light','dark'];let mode='light';try{mode=localStorage.getItem('ttmode')||'light'}catch(e){}
 const applyMode=()=>{if(mode=='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',mode)};
-applyMode();D=sample();render();
+applyMode();D=startD();render();
 }
 </script>
 </body>
