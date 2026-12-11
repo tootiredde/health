@@ -223,6 +223,43 @@ main{padding-top:10px}
 </style>
 
 <style>.foot{max-width:1380px;margin:0 auto;padding:0 max(4vw,24px) 40px;font-size:12px}</style>
+<style>
+/* Handy */
+@media(max-width:700px){
+ .top{grid-template-columns:auto 1fr auto;gap:10px 12px;padding:12px 16px 6px;background:var(--paper)}
+ .top>div:first-child{display:contents!important}
+ .g12>.mini{grid-column:span 6!important;min-height:120px}.mini .v{font-size:34px}
+ #lvbtn{grid-column:1;grid-row:1}.lvdots.sm{width:40px;height:40px}
+ .wm{grid-column:2;grid-row:1;justify-self:center;height:18px}
+ .rt{grid-column:3;grid-row:1;gap:8px}
+ #login{font-size:13px;padding:8px 12px;min-height:36px;white-space:nowrap}
+ .mebtn .pav{--z:34px!important}
+ .tabs{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:0;border-top:1px solid var(--line);padding-top:4px}
+ .tab{font-size:15px;padding:6px 4px;gap:4px}
+ main{padding:8px 16px 56px}.foot{padding:0 16px 32px}
+ .g12,.grid{gap:16px}
+ .cd{border-radius:18px}
+ .tcard{padding:18px}
+ .mini{padding:18px;min-height:150px}
+ .head{margin-bottom:20px}
+ .d1{font-size:30px}.d2{font-size:44px;letter-spacing:-1.5px}
+ .dv{font-size:52px;letter-spacing:-1.5px}
+ .ringcd{padding:22px 18px}
+ .bodyc{grid-template-columns:1fr}
+ .ntabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.ntabs::-webkit-scrollbar{display:none}.ntab{flex:none}
+ .seg button,.ntab{font-size:13px}
+ .nhead{flex-direction:column;align-items:flex-start;gap:10px}
+ .stp{flex-wrap:wrap;gap:16px}.stp>div:last-child{margin-left:0!important;width:100%}
+ .fin{min-width:0;width:100%}
+ .rkp3{min-width:0;width:calc(100vw - 32px);padding:28px 20px 24px}
+ .slsc{font-size:84px;letter-spacing:-3px}.slh{gap:14px}.slpill{margin-top:8px;font-size:15px;padding:6px 14px}
+ .slts{gap:10px}.slt{padding:12px}.slt .num{font-size:21px}
+ .hyr>span{font-size:12px}
+ .pgrid{gap:16px}
+ .lb1{padding:16px;gap:12px}.lb1 .lbn{font-size:44px}.lb1 .lbv{font-size:22px}.lb1 .pav{--z:36px!important}
+ .lbr{gap:10px}
+}
+</style>
 <div class="foot mu" id="note">sample data – sign in with google to see your own</div>
 
 <script>
