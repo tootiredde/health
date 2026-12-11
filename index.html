@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tootired desktop</title>
+<meta name="claude:search" content="A desktop health dashboard in a soft greyscale style. It shows recovery as a dotted ring, steps with a daily streak as bars, last night's sleep stages, heart rate across today and trends for resting heart rate and HRV. Similar to a Whoop or Oura web dashboard.">
+<style>
+/* VOICE quiet, exact, a little warm · IDEA the tootired iPhone app laid out on a desk
+   PICTURE dotted recovery ring + red step bars · COLOUR soft grey paper, ink, one accent (red light / yellow dark)
+   TYPE SF Pro system stack · LAYOUT top bar, 12-col grid of soft raised cards */
+:root{color-scheme:light dark;
+ --paper:light-dark(#e6e6e6,#0e0e0e);--card:light-dark(#f2f2f2,#191919);--field:light-dark(#dedede,#121212);
+ --ink:light-dark(#383838,#ececec);--mu:light-dark(#666,#8c8c8c);--fog:light-dark(#d6d6d6,#2b2b2b);--line:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.07));
+ --acc:light-dark(#C43E1C,#F2B705);--heart:#C43E1C;
+ --sh:light-dark(6px 6px 14px rgba(0,0,0,.13),0 8px 22px rgba(0,0,0,.55));--sh2:light-dark(-6px -6px 14px rgba(255,255,255,.85),inset 0 1px 0 rgba(255,255,255,.05))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}.mu{color:var(--mu)}.s11{font-size:11px}.s13{font-size:13px}
+.cd{background:var(--card);border-radius:16px;padding:22px 24px;box-shadow:var(--sh),var(--sh2)}
+.h{font-size:13px;font-weight:600;color:var(--mu);margin:0 0 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://accounts.google.com/gsi/client" async></script>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px max(4vw,20px) 26px;background:linear-gradient(var(--paper) 55%,transparent)}
+.wm{justify-self:center;height:18px;aspect-ratio:942/173;background:var(--ink);-webkit-mask:var(--wmk) center/contain no-repeat;mask:var(--wmk) center/contain no-repeat}
+.auth{justify-self:end;display:flex;gap:12px;align-items:center}
+.pill{border:none;border-radius:99px;padding:10px 16px;min-height:40px;background:var(--card);box-shadow:var(--sh),var(--sh2);cursor:pointer;font-size:13px}
+.pill:focus-visible,.tab:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+</style>
+<header class="top" style="--wmk:url(data:image/png;base64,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)">
+ <div><div style="font-size:13px" class="mu" id="date">–</div><div class="s11 mu" id="src">sample data</div></div>
+ <div class="wm" role="img" aria-label="tootired"></div>
+ <div class="auth"><button class="pill" id="mode" type="button" aria-label="switch light or dark mode">auto</button><span class="s11 mu" id="who"></span><button class="pill" id="login" type="button">sign in with google</button></div>
+</header>
+
+<style>
+main{max-width:1320px;margin:0 auto;padding:0 max(4vw,20px) 64px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}.c8{grid-column:span 8}.c3{grid-column:span 3}.c6{grid-column:span 6}.c12{grid-column:span 12}
+@media(max-width:1080px){.c3{grid-column:span 6}.c4,.c5,.c7,.c8{grid-column:span 12}.c6{grid-column:span 12}}
+@media(max-width:600px){.c3{grid-column:span 12}}
+.big{font-size:clamp(44px,5vw,64px);font-weight:300;letter-spacing:-2px;line-height:1}
+.unit{font-size:15px;color:var(--mu);margin-left:6px;letter-spacing:0}
+.ring{position:relative;width:min(240px,100%);aspect-ratio:1;margin:0 auto}
+.ring svg{position:absolute;inset:0;width:100%;height:100%}
+.ring .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.bars{display:grid;gap:5px;align-items:end;height:120px;position:relative}
+.bars span{border-radius:4px}
+.goal{position:absolute;left:0;right:0;border-top:1px dashed var(--mu);opacity:.5;pointer-events:none}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.fig{position:relative;height:220px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.stage{display:flex;height:28px;border-radius:8px;overflow:hidden;gap:2px}
+.leg{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}.leg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+</style>
+<main id="app" aria-live="polite"></main>
+
+<style>
+.foot{max-width:1320px;margin:0 auto;padding:0 max(4vw,20px) 40px}
+</style>
+<div class="foot s11 mu" id="note">sample data – sign in with google to see your own</div>
+
+<script>
+{
+// === Einstellungen: Web-Client-ID aus Google Cloud (Projekt tootired-health) ===
+const CLIENT_ID = '707848393653-6qiosbl5hbnfm2der9qplmv8756ca38s.apps.googleusercontent.com';
+const SCOPES = ['activity_and_fitness.readonly','sleep.readonly','health_metrics_and_measurements.readonly'].map(s=>'https://www.googleapis.com/auth/googlehealth.'+s).join(' ');
+const API = 'https://health.googleapis.com/v4/users/me/dataTypes/';
+const FAM = 'users/me/dataSourceFamilies/google-wearables';
+
+const $=s=>document.querySelector(s), esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=new Date();today.setHours(0,0,0,0);
+const fmt=n=>Math.round(n).toLocaleString('de-DE');
+const hm=m=>`${Math.floor(m/60)} h ${String(Math.round(m%60)).padStart(2,'0')} min`;
+const clock=t=>`${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;
+$('#date').textContent=today.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).toLowerCase();
+
+// --- Beispieldaten, bis du angemeldet bist ---
+function sample(){
+ const steps=[8400,12900,11200,10300,13800,10100,11700,12400,10900,14200,10600,11300,12100,9800,11200,12400,8100,10600,13100,11900,10400,12800,9200,10900,11600,14100,10200,8900,12300,7420];
+ const days=steps.map((_,i)=>addD(today,i-steps.length+1));
+ const hrv=days.map((d,i)=>58+Math.round(8*Math.sin(i/3)+i*.2)), rhr=days.map((d,i)=>54-Math.round(3*Math.sin(i/4)));
+ const hr=[];for(let m=0;m<14*60;m+=5){const t=new Date(today.getTime()+(7*60+m)*60000);const run=m>60&&m<130;hr.push([t,Math.round((run?150:72)+10*Math.sin(m/17)+(run?12*Math.sin(m/9):6*Math.sin(m/40)))])}
+ return {days,steps,hrv,rhr,hr,vo2:52,weight:75.2,fat:13.4,resp:14.1,
+  sleep:{bed:new Date(addD(today,-1).getTime()+23.5*3600e3),wake:new Date(today.getTime()+7.3*3600e3),
+   st:{deep:78,light:232,rem:96,awake:22}}};
+}
+
+// --- Google Health laden (gleiche Wege wie die App) ---
+let token=null;
+async function g(path,opt={}){const r=await fetch(API+path,{...opt,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}});if(r.status==401){token=null;throw new Error('signed out')}if(!r.ok)throw new Error(r.status);return r.json()}
+async function list(type,filter,reconcile){let out=[],page='';for(let i=0;i<20;i++){const q=new URLSearchParams({filter,pageSize:'1000'});if(reconcile)q.set('dataSourceFamily',FAM);if(page)q.set('pageToken',page);const j=await g(type+'/dataPoints'+(reconcile?':reconcile':'')+'?'+q);out=out.concat(j.dataPoints||[]);page=j.nextPageToken;if(!page)break}return out}
+const civ=d=>({date:{year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate()},time:{hours:0,minutes:0,seconds:0,nanos:0}});
+const num=v=>v==null?null:+v;
+const dOf=o=>o&&o.year?new Date(o.year,o.month-1,o.day):null;
+async function live(){
+ const from=addD(today,-29),days=[...Array(30).keys()].map(i=>addD(from,i)),key=d=>day(d);
+ const daily=async(type,field,val)=>{const m={};try{for(const p of await list(type,`${field.replace(/[A-Z]/g,c=>'_'+c.toLowerCase())}.date >= "${day(from)}"`)){const o=p[field];const d=dOf(o&&o.date);if(d)m[key(d)]=num(o[val])}}catch(e){if(!token)throw e}return days.map(d=>m[key(d)]??null)};
+ const [roll,hrv,rhr,vo2,hrPts,sl,wt,bf,rr]=await Promise.all([
+  g('steps/dataPoints:dailyRollUp',{method:'POST',body:JSON.stringify({range:{start:civ(from),end:civ(addD(today,1))},windowSizeDays:1,dataSourceFamily:FAM})}).catch(()=>({})),
+  daily('daily-heart-rate-variability','dailyHeartRateVariability','averageHeartRateVariabilityMilliseconds'),
+  daily('daily-resting-heart-rate','dailyRestingHeartRate','beatsPerMinute'),
+  daily('daily-vo2-max','dailyVo2Max','vo2Max'),
+  list('heart-rate',`heart_rate.sample_time.physical_time >= "${today.toISOString()}"`,true).catch(()=>[]),
+  list('sleep',`sleep.interval.civil_end_time >= "${day(addD(today,-1))}"`,true).catch(()=>[]),
+  Promise.resolve(null),
+  list('body-fat',`body_fat.sample_time.physical_time >= "${addD(today,-60).toISOString()}"`).catch(()=>[]),
+  daily('daily-respiratory-rate','dailyRespiratoryRate','breathsPerMinute')]);
+ const sm={};for(const p of roll.rollupDataPoints||[]){const c=p.civilStartTime;const d=c&&c.date?dOf(c.date):c?new Date(c.slice(0,10)+'T00:00'):null;if(d)sm[key(d)]=num(p.steps&&p.steps.countSum)}
+ // Puls: ein Wert pro 5 min
+ const b={};for(const p of hrPts){const o=p.heartRate;const t=new Date(o&&o.sampleTime&&o.sampleTime.physicalTime);if(isNaN(t))continue;const k=Math.floor(t/3e5);(b[k]=b[k]||[]).push(num(o.beatsPerMinute))}
+ const hr=Object.keys(b).sort().map(k=>[new Date(k*3e5),b[k].reduce((a,c)=>a+c,0)/b[k].length]);
+ // letzte Nacht
+ let sleep=null;const last=sl.map(p=>p.sleep).filter(Boolean).sort((a,c)=>new Date(c.interval.endTime)-new Date(a.interval.endTime))[0];
+ if(last){const st={deep:0,light:0,rem:0,awake:0};for(const s of last.stages||[]){const m=(new Date(s.endTime)-new Date(s.startTime))/6e4;const k={DEEP:'deep',LIGHT:'light',REM:'rem',AWAKE:'awake',RESTLESS:'awake',ASLEEP:'light'}[s.type];if(k)st[k]+=m}
+  sleep={bed:new Date(last.interval.startTime),wake:new Date(last.interval.endTime),st}}
+ const wpts=await list('weight',`weight.sample_time.physical_time >= "${addD(today,-60).toISOString()}"`).catch(()=>[]);
+ const lastOf=(arr,f,v,div=1)=>{const x=arr.map(p=>p[f]).filter(Boolean).sort((a,c)=>new Date(c.sampleTime.physicalTime)-new Date(a.sampleTime.physicalTime))[0];return x?num(x[v])/div:null};
+ return {days,steps:days.map(d=>sm[key(d)]??null),hrv,rhr,hr,vo2:[...vo2].reverse().find(v=>v!=null),
+  weight:lastOf(wpts,'weight','weightGrams',1000),fat:lastOf(bf,'bodyFat','percentage'),resp:[...rr].reverse().find(v=>v!=null),sleep};
+}
+
+// --- Zeichnen ---
+const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+function readiness(D){const h=D.hrv.at(-1)??avg(D.hrv.slice(-3)),r=D.rhr.at(-1)??avg(D.rhr.slice(-3)),ha=avg(D.hrv),ra=avg(D.rhr);if(h==null||ha==null)return null;
+ let s=60+40*((h-ha)/ha)*2-((r!=null&&ra!=null)?(r-ra)*2.5:0);const sl=D.sleep?(D.sleep.wake-D.sleep.bed)/36e5:7;s+= (sl-7)*4;return Math.max(1,Math.min(100,Math.round(s)))}
+function ring(p){const N=16;let o='';for(let i=0;i<N*2;i++){const a=i/(N*2)*Math.PI*2-Math.PI/2,f=Math.max(0,Math.min(1,p*N*2-i)),big=i%2==0;
+ o+=`<circle cx="${(100+84*Math.cos(a)).toFixed(1)}" cy="${(100+84*Math.sin(a)).toFixed(1)}" r="${big?5:2}" style="fill:${f>0?`color-mix(in srgb,var(--acc) ${Math.round(f*100)}%,var(--fog))`:'var(--fog)'}"/>`}return `<svg viewBox="0 0 200 200" aria-hidden="true">${o}</svg>`}
+function streak(D){let n=0;const s=D.steps;let i=s.length-1;if((s[i]??0)<1e4)i--;for(;i>=0&&(s[i]??0)>=1e4;i--)n++;let best=0,run=0;for(const v of s){run=(v??0)>=1e4?run+1:0;best=Math.max(best,run)}return {n,best}}
+function line(sel,pts,opt={}){const s=$(sel);if(!s)return;const draw=()=>{const W=s.clientWidth,H=s.clientHeight,v=pts.filter(p=>p[1]!=null);if(v.length<2){s.innerHTML=`<text x="0" y="20" font-size="13" fill="currentColor" opacity=".6">no data yet</text>`;return}
+ const xs=v.map(p=>+p[0]),ys=v.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),lo=opt.lo??Math.min(...ys)-4,hi=opt.hi??Math.max(...ys)+4,pl=W<520?6:34,pb=22;
+ const X=t=>pl+(t-x0)/(x1-x0||1)*(W-pl-6),Y=y=>8+(1-(y-lo)/(hi-lo||1))*(H-8-pb);
+ let d='';v.forEach((p,i)=>{d+=(i?'L':'M')+X(+p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)});
+ const grid=[lo,(lo+hi)/2,hi].map(y=>`<line x1="${pl}" x2="${W}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/>${W<520?'':`<text x="0" y="${Y(y)+4}" font-size="11" fill="var(--mu)">${Math.round(y)}</text>`}`).join('');
+ const ticks=(opt.ticks||[]).map(([t,l],i,a)=>`<text x="${X(+t)}" y="${H-4}" font-size="11" fill="var(--mu)" text-anchor="${i==a.length-1&&X(+t)>W-30?'end':'middle'}">${l}</text>`).join('');
+ const area=opt.grad?`<path d="${d}L${X(x1)} ${H-pb}L${X(x0)} ${H-pb}Z" fill="url(#${opt.grad})" opacity=".2"/>`:'';
+ s.innerHTML=`<defs><linearGradient id="hrg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5aa0d8"/><stop offset=".45" stop-color="#7bbf6a"/><stop offset=".75" stop-color="#e8963a"/><stop offset="1" stop-color="#d9452c"/></linearGradient></defs>${grid}${area}<path d="${d}" fill="none" stroke="${opt.grad?'url(#'+opt.grad+')':'var(--ink)'}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>${ticks}`};
+ const ro=new ResizeObserver(draw);ro.observe(s);draw()}
+
+let lastD=null,lastLive=false;
+function render(D,isLive){lastD=D;lastLive=isLive;
+ const rd=readiness(D),st=streak(D),sNow=D.steps.at(-1)??0,last14=D.steps.slice(-14),top=15000;
+ const sl=D.sleep,slMin=sl?Object.values(sl.st).reduce((a,c)=>a+c,0)-sl.st.awake:null;
+ const zone=rd==null?'':rd<34?'low · take it easy':rd<67?'moderate · steady':'high · go for it';
+ const hrNow=D.hr.at(-1);
+ $('#app').innerHTML=`
+ <section class="cd c4"><p class="h">recovery</p><div class="ring">${ring((rd??0)/100)}<div class="in"><div class="big num">${rd??'–'}</div><div class="s13 mu">${rd==null?'no data yet':zone}</div></div></div>
+  <div class="row s13" style="margin-top:18px"><span class="mu">hrv</span><span class="num">${D.hrv.at(-1)??'–'} ms</span></div>
+  <div class="row s13" style="margin-top:6px"><span class="mu">resting hr</span><span class="num">${D.rhr.at(-1)??'–'} bpm</span></div></section>
+
+ <section class="cd c8"><div class="row"><p class="h" style="margin:0">steps</p><span class="s11 mu num">best ${st.best} days</span></div>
+  <div style="display:flex;align-items:baseline;gap:18px;margin:10px 0 18px;flex-wrap:wrap"><span class="big num">${fmt(sNow)}</span><span class="s13 mu num">${sNow>=1e4?'10k done today':fmt(1e4-sNow)+' to go'}</span><span style="margin-left:auto;font-size:15px"><span class="num" style="font-size:20px">${st.n}</span> day streak</span></div>
+  <div class="bars" style="grid-template-columns:repeat(${last14.length},1fr)" role="img" aria-label="steps, last 14 days">${last14.map((v,i)=>{const h=Math.max(4,Math.min(1,(v??0)/top)*120),t=i==last14.length-1&&(v??0)<1e4;return `<span style="height:${h}px;background:${t?'transparent':(v??0)>=1e4?'var(--acc)':'var(--fog)'};${t?'border:1.5px solid var(--acc)':''}"></span>`}).join('')}<span class="goal" style="bottom:${1e4/top*120}px"></span></div>
+  <div class="row s11 mu" style="margin-top:8px"><span>2 weeks ago</span><span>today</span></div></section>
+
+ <section class="cd c7"><div class="row"><p class="h" style="margin:0">heart rate today</p><span class="s13 mu num">${hrNow?Math.round(hrNow[1])+' bpm · '+clock(hrNow[0]):''}</span></div>
+  <div class="fig" style="margin-top:12px"><svg id="hrfig"></svg></div></section>
+
+ <section class="cd c5"><p class="h">sleep</p>${sl?`<div class="big num">${hm(slMin).replace(' min','')}</div><div class="s13 mu num" style="margin:6px 0 18px">${clock(sl.bed)} – ${clock(sl.wake)}</div>
+  <div class="stage" role="img" aria-label="sleep stages">${[['deep','var(--ink)'],['rem','color-mix(in srgb,var(--ink) 60%,var(--fog))'],['light','color-mix(in srgb,var(--ink) 25%,var(--fog))'],['awake','var(--acc)']].map(([k,c])=>`<span style="flex:${sl.st[k]||0};background:${c}"></span>`).join('')}</div>
+  <div class="leg s11 mu">${[['deep','var(--ink)'],['rem','color-mix(in srgb,var(--ink) 60%,var(--fog))'],['light','color-mix(in srgb,var(--ink) 25%,var(--fog))'],['awake','var(--acc)']].map(([k,c])=>`<span><i style="background:${c}"></i>${k} <span class="num">${Math.round(sl.st[k]||0)} min</span></span>`).join('')}</div>`:'<p class="mu">no sleep data yet</p>'}</section>
+
+ <section class="cd c6"><div class="row"><p class="h" style="margin:0">hrv · 30 days</p><span class="s13 mu num">avg ${Math.round(avg(D.hrv)??0)} ms</span></div><div class="fig" style="height:160px;margin-top:12px"><svg id="hrvfig"></svg></div></section>
+ <section class="cd c6"><div class="row"><p class="h" style="margin:0">resting hr · 30 days</p><span class="s13 mu num">avg ${Math.round(avg(D.rhr)??0)} bpm</span></div><div class="fig" style="height:160px;margin-top:12px"><svg id="rhrfig"></svg></div></section>
+
+ ${[['vo2max',D.vo2,'ml/kg/min',1],['weight',D.weight,'kg',1],['body fat',D.fat,'%',1],['breathing',D.resp,'/min',1]].map(([l,v,u])=>`<section class="cd c3"><p class="h">${l}</p><div><span class="num" style="font-size:44px;font-weight:300;letter-spacing:-1px">${v==null?'–':(+v).toFixed(1).replace('.',',')}</span><span class="unit">${u}</span></div>${v==null?'<div class="s11 mu">no data yet</div>':''}</section>`).join('')}`;
+ const ticks=[9,12,15,18].map(h=>[new Date(today.getTime()+h*36e5),String(h).padStart(2,'0')+':00']);
+ line('#hrfig',D.hr,{grad:'hrg',lo:40,hi:180,ticks});
+ const dt=(a)=>D.days.map((d,i)=>[d,a[i]]),dticks=[0,10,20,29].map(i=>[D.days[i],D.days[i].toLocaleDateString('en-GB',{day:'numeric',month:'short'}).toLowerCase()]);
+ line('#hrvfig',dt(D.hrv),{ticks:dticks});line('#rhrfig',dt(D.rhr),{ticks:dticks});
+ $('#src').textContent=isLive?'google health · '+clock(new Date()):'sample data';
+ $('#note').textContent=isLive?'live from google health · refreshes every 10 minutes while open':'sample data – sign in with google to see your own';
+}
+
+// --- Anmeldung (Google Identity Services, Token nur im Speicher) ---
+let tc=null;
+function setAuth(on){$('#login').textContent=on?'sign out':'sign in with google';$('#who').textContent=on?'connected':''}
+async function load(){try{render(await live(),true)}catch(e){setAuth(false);render(sample(),false);$('#note').textContent='couldn’t load google health ('+esc(e.message)+') – showing sample data'}}
+$('#login').onclick=()=>{
+ if(token){google.accounts.oauth2.revoke(token,()=>{});token=null;setAuth(false);render(sample(),false);return}
+ if(CLIENT_ID==='WEB_CLIENT_ID'||!window.google){$('#note').textContent='sign-in isn’t set up yet on this page';return}
+ tc=tc||google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPES,callback:r=>{if(r.access_token){token=r.access_token;setAuth(true);load()}}});
+ tc.requestAccessToken({prompt:''});
+};
+// hell / dunkel / wie der Mac
+const modes=['auto','light','dark'];let mode='auto';try{mode=localStorage.getItem('ttmode')||'auto'}catch(e){}
+const applyMode=()=>{if(mode=='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',mode);$('#mode').textContent=mode;render(lastD,lastLive)};
+$('#mode').onclick=()=>{mode=modes[(modes.indexOf(mode)+1)%3];try{localStorage.setItem('ttmode',mode)}catch(e){}applyMode()};
+setInterval(()=>{if(token&&!document.hidden)load()},600000);
+lastD=sample();applyMode();
+}
+</script>
+</body>
+</html>
