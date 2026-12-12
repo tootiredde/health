@@ -346,7 +346,7 @@ async function live(){
   list('sleep',`sleep.interval.civil_end_time >= "${K(from)}"`,true).catch(()=>[]),
   daily('daily-respiratory-rate','dailyRespiratoryRate','breathsPerMinute'),
   samples('body-fat','bodyFat','percentage'),
-  list('exercise',`exercise.interval.civil_end_time >= "${K(addD(today,-364))}"`,true).catch(()=>[])]);
+  list('exercise',`exercise.interval.civil_start_time >= "${K(addD(today,-364))}"`,true).catch(()=>[])]);
  const sm={};for(const p of roll.rollupDataPoints||[]){const c=p.civilStartTime;const d=c&&c.date?dOf(c.date):typeof c=='string'?new Date(c.slice(0,10)+'T00:00'):null;if(d)sm[K(d)]=num(p.steps&&p.steps.countSum)}
  const b={};for(const p of hrPts){const o=p.heartRate;const t=new Date(o&&o.sampleTime&&o.sampleTime.physicalTime);if(isNaN(t))continue;const k=Math.floor(t/3e5);(b[k]=b[k]||[]).push(num(o.beatsPerMinute))}
  const hrAll=Object.keys(b).sort().map(k=>[new Date(k*3e5),b[k].reduce((a,c)=>a+c,0)/b[k].length]),hr=hrAll.filter(p=>p[0]>=today),rest0=last(rhr)??60;
@@ -835,8 +835,8 @@ const PM={km:['running volume','km / 4 wk',0,10],pace:['running speed','km/h',0,
 // Fortschritt wie in der App (ProgressStats.swift): fester start 8. juli 2026, start = 100
 const PSTART=new Date(2026,6,8);
 function progress(){const ws=A().workouts.filter(w=>!w.walk).map(w=>({d:new Date(w.date),run:w.kind=='run',km:w.km,sec:w.sec,lifts:(w.ex||[]).filter(e=>e[3]>0&&e[2]>0).map(e=>[String(e[0]).trim().toLowerCase(),e[2]<=1?e[3]:e[3]*(1+e[2]/30)])})).sort((a,b)=>a.d-b.d);
- if(!ws.length)return null;const sd=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x},st=new Date(Math.max(+sd(ws[0].d),+PSTART)),s0=D.days.findIndex(d=>sd(d)>=st);
- if(s0<0||D.days.length-1-s0<7)return null;const warm=(ws[0].d<st||D.days.length-1-s0<=60)?0:27,from=s0+warm,days=D.days.slice(from);
+ const sd=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x},st=new Date(Math.max(ws.length?+sd(ws[0].d):0,+PSTART)),s0=D.days.findIndex(d=>sd(d)>=st);
+ if(s0<0||D.days.length-1-s0<7)return null;const warm=(ws.length&&ws[0].d<st||D.days.length-1-s0<=60)?0:27,from=s0+warm,days=D.days.slice(from);
  const K=Object.keys(PM),S={};K.forEach(k=>S[k]=[]);const first={},best={};let li=0,lastV=null;
  const hav=(i,a)=>{const v=a.slice(Math.max(0,i-13),i+1).filter(x=>x!=null);return v.length>=4?avg(v):null};
  for(let i=0;i<from;i++)if(D.vo2[i]!=null)lastV=[i,D.vo2[i]];
