@@ -44,7 +44,7 @@ iframe{flex:1;width:100%;border:0;display:block}iframe[hidden]{display:none}
 <div id="aip" hidden><iframe id="aif" title="assistant"></iframe></div>
 <button id="aib" type="button" aria-label="open assistant" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke-width="2.4"/></svg></button>
 <script>
-// nur dein konto sieht die links zu projects und portfolio
+// nur deine konten (tootired + lumanhduyanh@) sehen die links zu projects und portfolio
 const OWNER='yw9cAiCQjJROB6mce9uk2M947k42',f=document.getElementById('f');
 // wie die health-seite: standard hell, außer du hast dark/auto gewählt
 let md='light';try{md=localStorage.getItem('ttmode')||'light'}catch(e){}document.documentElement.style.colorScheme=md=='dark'?'dark':md=='auto'?'light dark':'light';
@@ -56,7 +56,7 @@ const show=t=>{menu(false);document.querySelectorAll('nav a[data-t]').forEach(a=
   const pf=t==='portfolio',pk=t==='projects';f.hidden=pf||pk;p.hidden=!pf;k.hidden=!pk;if(pf){if(!p.src)p.src='portfolio/';return}if(pk){if(!k.src)k.src='projects/';return}
   try{f.contentWindow.location.hash=t}catch(e){}};
 document.querySelectorAll('nav a[data-t]').forEach(a=>a.onclick=e=>{e.preventDefault();show(a.dataset.t);history.replaceState(null,'','#'+a.dataset.t)});
-addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data?.tt==='uid')document.body.classList.toggle('owner',e.data.uid===OWNER);if(e.data?.tt==='proj'){document.body.classList.add('proj');if(want){want=0;show('projects')}}if(e.data?.tt==='go'&&document.querySelector(`nav a[data-t="${e.data.t}"]`)){show(e.data.t);history.replaceState(null,'','#'+e.data.t)}});
+addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data?.tt==='uid')document.body.classList.toggle('owner',e.data.uid===OWNER||e.data.email==='lumanhduyanh@gmail.com');if(e.data?.tt==='proj'){document.body.classList.add('proj');if(want){want=0;show('projects')}}if(e.data?.tt==='go'&&document.querySelector(`nav a[data-t="${e.data.t}"]`)){show(e.data.t);history.replaceState(null,'','#'+e.data.t)}});
 // assistent unten rechts (nur dein konto)
 const aib=document.getElementById('aib'),aip=document.getElementById('aip');
 aib.onclick=()=>{const o=aip.hidden;aip.hidden=!o;aib.setAttribute('aria-expanded',o);if(o&&!document.getElementById('aif').src)document.getElementById('aif').src='./?embed&mini#ai'};
