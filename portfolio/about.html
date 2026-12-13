@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>about me | tootired</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: #ffffff; color: #111111; }
+    body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ===== Navigation (wie auf den anderen Seiten) ===== */
+    .topnav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 32px 32px 16px;
+      background: #ffffff;
+    }
+    .topnav a { transition: opacity .2s; }
+    .topnav a:hover { opacity: .5; }
+    .topnav .left   { justify-self: start; font-size: 13px; }
+    .topnav .center { justify-self: center; font-size: 16px; }
+    .topnav .right  { justify-self: end; font-size: 13px; }
+
+    /* ===== Text ===== */
+    main {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 32px 80px;
+    }
+    .text {
+      max-width: 520px;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .text h1 {
+      font-size: 13px;
+      font-weight: 400;
+      color: #999;
+      margin-bottom: 28px;
+    }
+    .text p + p { margin-top: 18px; }
+    .text .ziel { color: #111; margin-top: 28px; }
+
+    /* langsam einblenden wie das Logo, Absatz für Absatz */
+    .text > * {
+      opacity: 0;
+      animation: einblenden 1.8s ease-out forwards;
+    }
+    .text > *:nth-child(1) { animation-delay: .2s; }
+    .text > *:nth-child(2) { animation-delay: .6s; }
+    .text > *:nth-child(3) { animation-delay: 1.0s; }
+    .text > *:nth-child(4) { animation-delay: 1.4s; }
+    .text > *:nth-child(5) { animation-delay: 1.8s; }
+    @keyframes einblenden {
+      from { opacity: 0; filter: blur(6px); transform: translateY(12px); }
+      to   { opacity: 1; filter: blur(0);   transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) { .text > *, .portrait { animation: none; opacity: 1; } .portrait .unscharf { transition: none; } }
+
+    /* Foto links, Text rechts */
+    .about-inhalt {
+      display: flex;
+      align-items: center;
+      gap: 56px;
+      max-width: 860px;
+      width: 100%;
+      justify-content: center;
+    }
+    .portrait {
+      position: relative;
+      width: 170px;
+      flex: 0 0 auto;
+      cursor: pointer;
+      outline: none;
+      opacity: 0;
+      animation: einblenden 2.2s ease-out .1s forwards;
+    }
+    .portrait img { display: block; width: 100%; height: auto; }
+    /* nur die Person ist verschwommen (vorberechnetes Bild, Hintergrund bleibt sauber);
+       beim Drüberfahren / Antippen wird es scharf */
+    .portrait .scharf { position: relative; }
+    .portrait .unscharf {
+      position: absolute; inset: 0;
+      transition: opacity .7s ease;
+    }
+    .portrait:hover .unscharf, .portrait:focus .unscharf, .portrait.offen .unscharf { opacity: 0; }
+
+    /* drei Sprachen übereinander, nur eine sichtbar */
+    .sprachen { display: grid; max-width: 520px; width: 100%; }
+    .lang {
+      grid-area: 1 / 1;
+      visibility: hidden;
+      opacity: 0;
+      filter: blur(4px);
+      transition: opacity 1s ease, filter 1s ease, visibility 0s linear 1s;
+    }
+    .lang.aktiv { visibility: visible; opacity: 1; filter: blur(0); transition: opacity 1s ease, filter 1s ease, visibility 0s; }
+
+    /* Flaggen unten rechts (wie auf der Startseite) */
+    .flaggen {
+      position: fixed; right: 32px; bottom: 32px; z-index: 11;
+      display: flex; flex-direction: column; gap: 8px;
+      opacity: 0; animation: einblenden 1.5s ease-out 1.5s forwards;
+    }
+    .flaggen button {
+      display: block; width: 18px; height: 12px; padding: 0; border: 0;
+      background: none; cursor: pointer; opacity: .35;
+      transition: opacity .3s, transform .3s;
+    }
+    .flaggen button:hover { opacity: .8; transform: scale(1.1); }
+    .flaggen button.aktiv { opacity: 1; }
+    .flaggen svg { display: block; width: 100%; height: 100%; border-radius: 2px; box-shadow: 0 0 0 .5px rgba(0,0,0,.25); }
+
+    @media (max-width: 600px) {
+      .flaggen { right: 16px; bottom: 20px; }
+      .topnav { padding: 20px 16px 12px; }
+      .topnav .left, .topnav .right { font-size: 12px; }
+      .topnav .center { font-size: 14px; }
+      main { padding: 100px 40px 110px 16px; align-items: flex-start; }
+      .text { font-size: 13px; }
+      .about-inhalt { flex-direction: column; align-items: flex-start; gap: 28px; }
+      .portrait { width: 110px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topnav">
+    <a href="about.html" class="left">about me</a>
+    <a href="projects.html" class="center">projects</a>
+    <a href="contact.html" class="right">contact</a>
+  </nav>
+
+  <main>
+    <div class="about-inhalt">
+    <!-- Foto: unscharf, beim Drüberfahren / Antippen scharf -->
+    <div class="portrait" tabindex="0" aria-label="manh duy anh lu">
+      <img class="scharf" src="images/portrait.jpg" width="479" height="636" alt="manh duy anh lu" />
+      <img class="unscharf" src="images/portrait-blur.jpg" width="479" height="636" alt="" />
+    </div>
+    <div class="sprachen">
+      <!-- Deutsch -->
+      <div class="text lang" lang="de">
+        <h1>about me</h1>
+        <p>Schon früh haben mich Design und Kunst begeistert. An Mode fasziniert mich, wie sie Kunst, Persönlichkeit und Kultur verbindet. Für mich ist sie die ausdrucksstärkste Form, sich kreativ und individuell zu zeigen.</p>
+        <p>Mein Abitur habe ich an der Stadtteilschule Helmuth Hübener mit Schwerpunkt Kunst und Gesellschaftspolitik gemacht. Dort habe ich gelernt, Mode nicht nur als Design zu sehen, sondern auch in ihrem gesellschaftlichen und wirtschaftlichen Kontext. Aktuell studiere ich Modedesign im 4. Semester an der JAK Akademie in Hamburg und baue parallel meine eigene kleine Modemarke auf.</p>
+        <p>Neben der Mode arbeite ich mit Fotografie, vor allem Architektur und Interior, sowie mit Video. Ich entwickle Konzepte, experimentiere mit Stilen und verbinde diese visuelle Arbeit zunehmend mit meinen Designs.</p>
+        <p class="ziel">Mein Ziel ist es, etwas Eigenes zu schaffen, das andere anspricht und inspiriert.</p>
+      </div>
+      <!-- English -->
+      <div class="text lang" lang="en">
+        <h1>about me</h1>
+        <p>From an early age, I was captivated by design and art. What fascinates me about fashion is how it brings together art, personality and culture. To me, it is the most expressive way to show yourself creatively and individually.</p>
+        <p>I completed my Abitur at Stadtteilschule Helmuth Hübener with a focus on art and social politics. There I learned to see fashion not only as design, but also in its social and economic context. I'm currently in my fourth semester of fashion design at JAK Akademie in Hamburg, while building my own small fashion label on the side.</p>
+        <p>Alongside fashion, I work with photography, especially architecture and interiors, as well as video. I develop concepts, experiment with styles and increasingly connect this visual work with my designs.</p>
+        <p class="ziel">My goal is to create something of my own that speaks to others and inspires them.</p>
+      </div>
+      <!-- Tiếng Việt -->
+      <div class="text lang" lang="vi">
+        <h1>về tôi</h1>
+        <p>Tôi đã dành niềm say mê cho nghệ thuật và thiết kế từ khi còn nhỏ. Điều khiến tôi hào hứng nhất ở thời trang chính là khả năng kết nối nghệ thuật, cá tính và văn hóa lại với nhau. Đối với tôi, thời trang là phương thức mạnh mẽ nhất để mỗi cá nhân thể hiện bản sắc riêng của mình, một cách đầy sáng tạo và độc đáo.</p>
+        <p>Tôi đã hoàn thành chương trình <em>Abitur</em> (bằng tốt nghiệp trung học) tại trường Helmuth Hübener, với trọng tâm là "Nghệ thuật và Xã hội". Tại đây, tôi học cách nhìn nhận thời trang không chỉ ở khía cạnh thẩm mỹ đơn thuần, mà luôn đặt nó trong bối cảnh xã hội và kinh tế rộng lớn hơn. Hiện tại, tôi đang theo học học kỳ thứ tư chương trình thiết kế thời trang tại JAK Akademie ở Hamburg, đồng thời xây dựng thương hiệu thời trang độc lập của riêng mình.</p>
+        <p>Bên cạnh thiết kế thời trang, tôi còn dành nhiều tâm huyết cho nhiếp ảnh và quay phim, đặc biệt là trong lĩnh vực kiến trúc và nội thất. Tôi phát triển các ý tưởng hình ảnh, thử nghiệm nhiều phong cách khác nhau và ngày càng tích hợp các tác phẩm nhiếp ảnh này vào những sáng tạo thời trang của mình.</p>
+        <p class="ziel">Mục tiêu của tôi là kiến tạo nên những tầm nhìn có khả năng lay động lòng người, để lại ấn tượng sâu sắc và truyền cảm hứng cho những người xung quanh.</p>
+      </div>
+    </div>
+    </div>
+  </main>
+
+  <!-- Sprachauswahl -->
+  <div class="flaggen" aria-label="Sprache">
+    <button data-lang="vi" title="Tiếng Việt" aria-label="Tiếng Việt">
+      <svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#DA251D"/><polygon fill="#FFFF00" points="15,4 16.76,9.43 22.47,9.43 17.85,12.79 19.62,18.22 15,14.86 10.38,18.22 12.15,12.79 7.53,9.43 13.24,9.43"/></svg>
+    </button>
+    <button data-lang="de" title="Deutsch" aria-label="Deutsch">
+      <svg viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/></svg>
+    </button>
+    <button data-lang="en" title="English" aria-label="English">
+      <svg viewBox="0 0 60 40"><clipPath id="uk"><rect width="60" height="40"/></clipPath><g clip-path="url(#uk)"><rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="3"/><path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="12"/><path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="7"/></g></svg>
+    </button>
+  </div>
+
+  <script>
+    // Sprache: gespeicherte Wahl, sonst Browsersprache (de / vi), sonst Englisch
+    const texte = [...document.querySelectorAll(".lang")];
+    const flaggen = [...document.querySelectorAll(".flaggen button")];
+    function zeige(code) {
+      texte.forEach(t => t.classList.toggle("aktiv", t.lang === code));
+      flaggen.forEach(f => f.classList.toggle("aktiv", f.dataset.lang === code));
+      document.documentElement.lang = code;
+    }
+    let start = "en";
+    try { start = localStorage.getItem("sprache") || ""; } catch (e) { start = ""; }
+    if (!start) { const b = (navigator.language || "en").slice(0, 2); start = ["de", "vi"].includes(b) ? b : "en"; }
+    zeige(start);
+    flaggen.forEach(f => f.addEventListener("click", () => {
+      zeige(f.dataset.lang);
+      try { localStorage.setItem("sprache", f.dataset.lang); } catch (e) {}
+    }));
+
+    // Handy: Antippen zeigt das Foto scharf, nochmal tippen macht es wieder unscharf
+    const portrait = document.querySelector(".portrait");
+    portrait.addEventListener("click", () => { if (matchMedia("(hover: none)").matches) portrait.classList.toggle("offen"); });
+  </script>
+
+</body>
+</html>

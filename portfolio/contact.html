@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>contact | tootired</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: #ffffff; color: #111111; }
+    body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ===== Navigation (wie auf den anderen Seiten) ===== */
+    .topnav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 32px 32px 16px;
+      background: #ffffff;
+    }
+    .topnav a { transition: opacity .2s; }
+    .topnav a:hover { opacity: .5; }
+    .topnav .left   { justify-self: start; font-size: 13px; }
+    .topnav .center { justify-self: center; font-size: 16px; }
+    .topnav .right  { justify-self: end; font-size: 13px; }
+
+    /* ===== Text ===== */
+    main {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 32px 80px;
+    }
+    .text {
+      max-width: 520px;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .text h1 {
+      font-size: 13px;
+      font-weight: 400;
+      color: #999;
+      margin-bottom: 28px;
+    }
+    .text p + p { margin-top: 18px; }
+    .text .ziel { color: #111; margin-top: 28px; }
+
+    /* langsam einblenden wie das Logo, Absatz für Absatz */
+    .text > * {
+      opacity: 0;
+      animation: einblenden 1.8s ease-out forwards;
+    }
+    .text > *:nth-child(1) { animation-delay: .2s; }
+    .text > *:nth-child(2) { animation-delay: .6s; }
+    .text > *:nth-child(3) { animation-delay: 1.0s; }
+    .text > *:nth-child(4) { animation-delay: 1.4s; }
+    .text > *:nth-child(5) { animation-delay: 1.8s; }
+    @keyframes einblenden {
+      from { opacity: 0; filter: blur(6px); transform: translateY(12px); }
+      to   { opacity: 1; filter: blur(0);   transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) { .text > * { animation: none; opacity: 1; } }
+
+    /* drei Sprachen übereinander, nur eine sichtbar */
+    .sprachen { display: grid; max-width: 520px; width: 100%; }
+    .lang {
+      grid-area: 1 / 1;
+      visibility: hidden;
+      opacity: 0;
+      filter: blur(4px);
+      transition: opacity 1s ease, filter 1s ease, visibility 0s linear 1s;
+    }
+    .lang.aktiv { visibility: visible; opacity: 1; filter: blur(0); transition: opacity 1s ease, filter 1s ease, visibility 0s; }
+
+    /* Flaggen unten rechts (wie auf der Startseite) */
+    .flaggen {
+      position: fixed; right: 32px; bottom: 32px; z-index: 11;
+      display: flex; flex-direction: column; gap: 8px;
+      opacity: 0; animation: einblenden 1.5s ease-out 1.5s forwards;
+    }
+    .flaggen button {
+      display: block; width: 18px; height: 12px; padding: 0; border: 0;
+      background: none; cursor: pointer; opacity: .35;
+      transition: opacity .3s, transform .3s;
+    }
+    .flaggen button:hover { opacity: .8; transform: scale(1.1); }
+    .flaggen button.aktiv { opacity: 1; }
+    .flaggen svg { display: block; width: 100%; height: 100%; border-radius: 2px; box-shadow: 0 0 0 .5px rgba(0,0,0,.25); }
+
+    @media (max-width: 600px) {
+      .flaggen { right: 16px; bottom: 20px; }
+      .topnav { padding: 20px 16px 12px; }
+      .topnav .left, .topnav .right { font-size: 12px; }
+      .topnav .center { font-size: 14px; }
+      main { padding: 100px 16px 60px; align-items: flex-start; }
+      .text { font-size: 13px; }
+    }
+
+    /* ===== Kontakt ===== */
+    .kontakt { text-align: center; font-size: 14px; line-height: 1.6; }
+    .kontakt h1 { font-size: 13px; font-weight: 400; color: #999; margin-bottom: 28px; }
+    .kontakt ul { list-style: none; }
+    .kontakt li + li { margin-top: 14px; }
+    .kontakt .art { display: block; font-size: 11px; color: #999; margin-bottom: 2px; }
+    .kontakt a { position: relative; transition: opacity .2s; }
+    .kontakt a:hover { opacity: .5; }
+    .kontakt > * { opacity: 0; animation: einblenden 1.8s ease-out forwards; }
+    .kontakt > *:nth-child(1) { animation-delay: .2s; }
+    .kontakt > *:nth-child(2) { animation-delay: .6s; }
+    @media (max-width: 600px) { main.kontakt-main { align-items: center; } }
+  </style>
+</head>
+<body>
+
+  <nav class="topnav">
+    <a href="about.html" class="left">about me</a>
+    <a href="projects.html" class="center">projects</a>
+    <a href="contact.html" class="right">contact</a>
+  </nav>
+
+  <main class="kontakt-main">
+    <div class="kontakt">
+      <h1>contact</h1>
+      <ul>
+        <li><span class="art">email</span><a href="mailto:lumanhduyanh@gmail.com">lumanhduyanh@gmail.com</a></li>
+        <li><span class="art">instagram</span><a href="https://www.instagram.com/tootired.de/" target="_blank" rel="noopener">@tootired.de</a></li>
+      </ul>
+    </div>
+  </main>
+
+</body>
+</html>
