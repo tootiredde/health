@@ -332,6 +332,11 @@ body.onbm .tabs,body.onbm #lvbtn,body.onbm .rt,body.onbm .foot{visibility:hidden
 <div class="foot mu" id="note"></div>
 
 <script>
+// fehler sichtbar machen, falls die seite beim start hängen bleibt
+addEventListener('error',e=>{const v=document.getElementById('view');if(v&&/^loading/.test(v.textContent.trim()))v.innerHTML='<p class="mu" style="text-align:center;padding:20vh 16px">error: '+String(e.message).replace(/[<&]/g,'')+'</p>'});
+setTimeout(()=>{const v=document.getElementById('view');if(v&&/^loading/.test(v.textContent.trim()))v.innerHTML='<p class="mu" style="text-align:center;padding:20vh 16px">still loading … <a href="./" target="_top">open health directly</a></p>'},12000);
+</script>
+<script>
 {
 const CLIENT_ID='707848393653-6qiosbl5hbnfm2der9qplmv8756ca38s.apps.googleusercontent.com';
 const TOK='https://tok-707848393653.europe-west1.run.app'; // Server, der den Google-Zugang erneuert
@@ -1181,7 +1186,7 @@ function render(){
  if(tab=='settings'){detail=null;$('#view').innerHTML=settings_();settingsWire();$('#src').textContent=fbUser?'synced with your account':'saved in this browser';$('#note').textContent=fbUser?'':'sign in with google so friends see it';return}
  if(tab=='friends'){detail=null;$('#view').innerHTML=friends_();$('#src').textContent=isLive?'google health':(DEMO?'sample data':'not signed in');$('#note').textContent='';friendsWire();return}
  if(detail){$('#view').innerHTML=detail_();detailWire();return}
- if(tab=='home'){detail=null;$('#view').innerHTML=home_();document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(parent!==window)parent.postMessage({tt:'go',t:b.dataset.go},location.origin);else{tab=b.dataset.go;render()}});$('#src').textContent='';$('#note').textContent='';return}
+ if(tab=='home'){detail=null;try{$('#view').innerHTML=home_()}catch(e){$('#view').innerHTML=`<p class="mu" style="text-align:center;padding:20vh 16px">home error: ${esc(e.message)}</p>`;return}document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(parent!==window)parent.postMessage({tt:'go',t:b.dataset.go},location.origin);else{tab=b.dataset.go;render()}});$('#src').textContent='';$('#note').textContent='';return}
  if(tab=='ai'){detail=null;$('#view').innerHTML=ai_();aiWire();$('#src').textContent='freellmapi · lokal';$('#note').textContent='';return}
  if(tab=='news'){$('#view').innerHTML=news_();newsWire();$('#src').textContent='tagesschau · espn · apple podcasts';$('#note').textContent='articles open on the source site';return}
  $('#view').innerHTML=today_();
