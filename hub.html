@@ -55,10 +55,12 @@ const show=t=>{menu(false);document.querySelectorAll('nav a[data-t]').forEach(a=
   const pf=t==='portfolio',pk=t==='projects';f.hidden=pf||pk;p.hidden=!pf;k.hidden=!pk;if(pf){if(!p.src)p.src='portfolio/';return}if(pk){if(!k.src)k.src='projects/';return}
   try{f.contentWindow.location.hash=t}catch(e){}};
 document.querySelectorAll('nav a[data-t]').forEach(a=>a.onclick=e=>{e.preventDefault();show(a.dataset.t);history.replaceState(null,'','#'+a.dataset.t)});
-addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data?.tt==='uid')document.body.classList.toggle('owner',e.data.uid===OWNER);if(e.data?.tt==='proj')document.body.classList.add('proj');if(e.data?.tt==='go'&&document.querySelector(`nav a[data-t="${e.data.t}"]`)){show(e.data.t);history.replaceState(null,'','#'+e.data.t)}});
+addEventListener('message',e=>{if(e.origin!==location.origin)return;if(e.data?.tt==='uid')document.body.classList.toggle('owner',e.data.uid===OWNER);if(e.data?.tt==='proj'){document.body.classList.add('proj');if(want){want=0;show('projects')}}if(e.data?.tt==='go'&&document.querySelector(`nav a[data-t="${e.data.t}"]`)){show(e.data.t);history.replaceState(null,'','#'+e.data.t)}});
 // assistent unten rechts (nur dein konto)
 const aib=document.getElementById('aib'),aip=document.getElementById('aip');
 aib.onclick=()=>{const o=aip.hidden;aip.hidden=!o;aib.setAttribute('aria-expanded',o);if(o&&!document.getElementById('aif').src)document.getElementById('aif').src='./?embed&mini#ai'};
+// link mit #projects: erst einloggen, dann direkt in den planer
+let want=location.hash==='#projects';
 const T=['home','today','friends','news'],t0=location.hash.slice(1),t1=T.includes(t0)?t0:'home';f.src='./?embed#'+t1;show(t1);
 </script>
 </body>
