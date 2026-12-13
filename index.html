@@ -737,7 +737,7 @@ const FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 let nameClaimed=false,nameFree=true,reqIn=[],FB=null,fbUser=null,myCode=null,myBday=ls('ttbday',null),myFriends=[],friendsLive=ls('ttfrl',null),openLive=ls('ttopl',null),joined=ls('ttopen',true),fscope=ls('ttfscope','friends');
 async function fbInit(){if(FB)return FB;try{const [a,au,fs]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(FBV+f)));
  const app=a.initializeApp(FBCFG);FB={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};
- au.onAuthStateChanged(FB.auth,u=>{fbUser=u;if(parent!==window)parent.postMessage({tt:'uid',uid:u?.uid||null},location.origin);if(u&&parent!==window)fs.getDoc(fs.doc(FB.db,'proj_meta','members')).then(()=>parent.postMessage({tt:'proj'},location.origin),()=>{});if(u?.email)lsJ('tthint',u.email);if(u)fbSync();else{friendsLive=null;if(tab=='friends')render()}});return FB}catch(e){return null}}
+ au.onAuthStateChanged(FB.auth,u=>{fbUser=u;if(parent!==window)parent.postMessage({tt:'uid',uid:u?.uid||null},location.origin);if(u&&parent!==window)fs.getDoc(fs.doc(FB.db,'proj_meta','members')).then(()=>parent.postMessage({tt:'proj'},location.origin),()=>{});if(u?.email)lsJ('tthint',u.email);if(u&&HP===null&&HN!==null){HP=undefined;homeLoad()}if(u)fbSync();else{friendsLive=null;if(tab=='friends')render()}});return FB}catch(e){return null}}
 const weekKey=()=>day(monday());
 async function fbSignIn(tok,idt){const f=await fbInit();if(!f)return;try{await f.au.signInWithCredential(f.auth,f.au.GoogleAuthProvider.credential(idt||null,tok))}catch(e){console.warn('firebase sign-in',e.code)}}
 async function fbSync(){const {fs,db}=FB,uid=fbUser.uid,ref=fs.doc(db,'users',uid);
@@ -1218,6 +1218,8 @@ fbInit();
 const modes=['auto','light','dark'];let mode='light';try{mode=localStorage.getItem('ttmode')||'light'}catch(e){}
 const applyMode=()=>{if(mode=='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',mode)};
 {const hv=getComputedStyle($('#top')).getPropertyValue('--wmk');if(hv)document.documentElement.style.setProperty('--wmk',hv)}
+// logo auf der normalen health-seite führt zurück zum hub
+if(parent===window){const w=$('.top .wm');Object.assign(w,{role:'link',tabIndex:0,title:'hub',onclick:()=>location.href='hub.html',onkeydown:e=>{if(e.key=='Enter')location.href='hub.html'}});w.setAttribute('role','link');w.style.cursor='pointer'}
 applyMode();if(!ls('ttskipob',false)&&!new URLSearchParams(location.search).has('embed'))intro();
 {const k=lsR('tttok'),c=wasIn&&lsR('ttdata');
  if(k&&k.exp>Date.now()){token=k.t;isLive=!!c;D=c||startD();render();setAuth(true);load()}
