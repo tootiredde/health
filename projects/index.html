@@ -441,7 +441,7 @@ route();
     const auth=au.getAuth(app),fdb=fs.getFirestore(app);
     await auth.authStateReady();const u=auth.currentUser;
     if(!u){status('bitte zuerst im hub mit google anmelden.');$('#intro').innerHTML='<h1>nicht angemeldet</h1>';$('#view').innerHTML='';return}
-    me=u.uid;myName=(u.displayName||u.email||'').split(/[ @]/)[0].toLowerCase();isOwner=me===OWNER;
+    me=u.uid;myName=(u.displayName||u.email||'').split(/[ @]/)[0].toLowerCase();isOwner=me===OWNER||(u.email||'').toLowerCase()==='lumanhduyanh@gmail.com';
     const C={campaigns:'proj_campaigns',items:'proj_items'};
     db={collection:n=>({doc:id=>{const r=fs.doc(fdb,C[n],id);return{set:d=>fs.setDoc(r,d),update:d=>fs.updateDoc(r,d),delete:()=>fs.deleteDoc(r)}},onSnapshot:(ok,err)=>fs.onSnapshot(fs.collection(fdb,C[n]),ok,err)})};
     // bilder als verkleinerte jpgs in firestore (max ~900 kb pro bild)
