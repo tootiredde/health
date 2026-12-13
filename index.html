@@ -35,6 +35,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}sv
 .dwrap:not(.has)::after{content:'tap to pick your birthday';position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:17px;pointer-events:none}
 .bdg.sec{color:#7b3fe4;opacity:.45}
 .bmini{display:flex;flex-wrap:wrap;gap:8px}.bmini .mdl{border-radius:50%;box-shadow:var(--up),var(--lt);color:var(--ink)}.lnk{background:none;border:0;padding:6px 2px;font:inherit;font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.emb .tab[data-t=friends],.emb .tab[data-t=news]{display:none}.emb.solo .tabs{display:none}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -688,7 +689,7 @@ const FBV='https://www.gstatic.com/firebasejs/10.12.2/';
 let nameClaimed=false,nameFree=true,reqIn=[],FB=null,fbUser=null,myCode=null,myBday=ls('ttbday',null),myFriends=[],friendsLive=ls('ttfrl',null),openLive=ls('ttopl',null),joined=ls('ttopen',true),fscope=ls('ttfscope','friends');
 async function fbInit(){if(FB)return FB;try{const [a,au,fs]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(FBV+f)));
  const app=a.initializeApp(FBCFG);FB={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};
- au.onAuthStateChanged(FB.auth,u=>{fbUser=u;if(u?.email)lsJ('tthint',u.email);if(u)fbSync();else{friendsLive=null;if(tab=='friends')render()}});return FB}catch(e){return null}}
+ au.onAuthStateChanged(FB.auth,u=>{fbUser=u;if(parent!==window)parent.postMessage({tt:'uid',uid:u?.uid||null},location.origin);if(u?.email)lsJ('tthint',u.email);if(u)fbSync();else{friendsLive=null;if(tab=='friends')render()}});return FB}catch(e){return null}}
 const weekKey=()=>day(monday());
 async function fbSignIn(tok,idt){const f=await fbInit();if(!f)return;try{await f.au.signInWithCredential(f.auth,f.au.GoogleAuthProvider.credential(idt||null,tok))}catch(e){console.warn('firebase sign-in',e.code)}}
 async function fbSync(){const {fs,db}=FB,uid=fbUser.uid,ref=fs.doc(db,'users',uid);
@@ -1047,6 +1048,8 @@ function render(){
  $('#note').textContent=isLive?'live from google health · refreshes every 10 minutes while open':(DEMO?'sample data – sign in with google to see your own':'sign in with google to see your data');
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.t;detail=null;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x==b));render()});
+// im hub eingebettet (?embed): ranking und news kommen aus der hub-leiste, #tab wählt den tab
+if(new URLSearchParams(location.search).has('embed')){document.body.classList.add('emb');const go=()=>{const t=location.hash.slice(1),b=document.querySelector(`.tab[data-t="${t}"]`);if(!b)return;document.body.classList.toggle('solo',t=='friends'||t=='news');if(D)b.onclick();else{tab=t;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x==b))}};addEventListener('hashchange',go);go()}
 
 // --- Anmeldung ---
 let tc=null;
