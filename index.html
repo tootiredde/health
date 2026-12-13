@@ -1218,7 +1218,7 @@ fbInit();
 const modes=['auto','light','dark'];let mode='light';try{mode=localStorage.getItem('ttmode')||'light'}catch(e){}
 const applyMode=()=>{if(mode=='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',mode)};
 {const hv=getComputedStyle($('#top')).getPropertyValue('--wmk');if(hv)document.documentElement.style.setProperty('--wmk',hv)}
-applyMode();if(!ls('ttskipob',false))intro();
+applyMode();if(!ls('ttskipob',false)&&!new URLSearchParams(location.search).has('embed'))intro();
 {const k=lsR('tttok'),c=wasIn&&lsR('ttdata');
  if(k&&k.exp>Date.now()){token=k.t;isLive=!!c;D=c||startD();render();setAuth(true);load()}
  else{tokDrop();isLive=!!c;D=c||startD();render();setAuth(false);srvRefresh().then(ok=>{if(ok)load();else if(c)$('#note').textContent='showing your last data – tap refresh to update'})}}
