@@ -135,6 +135,7 @@ label.f{display:grid;gap:4px;color:var(--mute)}
 .mrow img{width:100%;height:100%;object-fit:cover;display:block}
 .mstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .mstrip .ph{aspect-ratio:1}
+.phx{position:relative}.phx button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;line-height:1}
 @media(max-width:760px){#bld form{grid-template-columns:1fr}.tray{max-height:none}}
 </style>
 <dialog id="bld"><form id="bfrm"></form></dialog>
@@ -167,7 +168,7 @@ const KINDS={
   campaign:{t:'kampagne',f:[['name','name','text',1],['date','shooting-datum','date'],['team','wer ist dabei','text'],['brief','brief','textarea']]},
   mood:{t:'moodboard',f:[['image','bild','image'],['caption','caption','text'],['tag','kategorie','select',0,TAGS],['color','farbe statt bild','color']]},
   piece:{t:'teil',f:[['name','name','text',1],['cat','kategorie','select',0,OCAT],['image','bild (oder mit cmd+v einfügen)','image'],['link','pinterest-link (optional)','url'],['notes','notizen','textarea']]},
-  model:{t:'model',f:[['name','name','text',1],['image','foto','image'],['status','status','select',0,LST],['insta','instagram (ohne @)','text'],['contact','agentur / kontakt','text'],['size','größe / konfektion','text'],['shoe','schuhgröße','text'],['notes','notizen','textarea']]},
+  model:{t:'model',f:[['name','name','text',1],['image','foto','image'],['photos','weitere fotos','images'],['status','status','select',0,LST],['insta','instagram (ohne @)','text'],['contact','agentur / kontakt','text'],['size','größe / konfektion','text'],['shoe','schuhgröße','text'],['notes','notizen','textarea']]},
   location:{t:'location',f:[['name','name','text',1],['address','adresse','text'],['when','termin','datetime-local'],['status','status','select',0,LST],['permit','genehmigung / kontakt','text'],['image','foto','image'],['notes','notizen','textarea']]}
 };
 const TABK={moodboard:'mood',teile:'piece',outfits:'outfit',models:'model',locations:'location',brief:'campaign'};
@@ -221,7 +222,7 @@ function render(){
   }
   if(tab==='models'){
     const cnt={};for(const x of o)if(x.model)cnt[x.model]=(cnt[x.model]||0)+1;
-    h=M.length?`<div class="pair">${M.map((i,n)=>`<figure class="fig blk" style="--i:${n}" data-edit="${esc(i.id)}" tabindex="0" role="button">${img(i.image)}<figcaption class="cap"><span>${esc(i.name)}</span><span>${dot(i.status)}${esc(i.status||'idee')}${cnt[i.id]?` · looks[${cnt[i.id]}]`:''}</span>${i.insta?`<a class="mu" href="https://www.instagram.com/${encodeURIComponent(i.insta.replace(/^@/,''))}/" target="_blank" rel="noopener" data-stop style="text-decoration:underline">@${esc(i.insta.replace(/^@/,''))}</a>`:''}${i.contact?`<span class="mu">${esc(i.contact)}</span>`:''}${i.size||i.shoe?`<span class="mu">${i.size?'größe '+esc(i.size):''}${i.size&&i.shoe?' · ':''}${i.shoe?'schuh '+esc(i.shoe):''}</span>`:''}${i.notes?`<span class="mu">${esc(i.notes)}</span>`:''}</figcaption></figure>`).join('')}</div>`:empty('noch keine models','+ model');
+    h=M.length?`<div class="pair">${M.map((i,n)=>`<figure class="fig blk" style="--i:${n}" data-edit="${esc(i.id)}" tabindex="0" role="button">${(ph=>`${img(ph[0])}${ph.length>1?`<div class="mstrip">${ph.slice(1,5).map(img).join('')}</div>${ph.length>5?`<span class="mu">+${ph.length-5} fotos</span>`:''}`:''}`)([i.image,...(i.photos||[])].filter(Boolean))}<figcaption class="cap"><span>${esc(i.name)}</span><span>${dot(i.status)}${esc(i.status||'idee')}${cnt[i.id]?` · looks[${cnt[i.id]}]`:''}</span>${i.insta?`<a class="mu" href="https://www.instagram.com/${encodeURIComponent(i.insta.replace(/^@/,''))}/" target="_blank" rel="noopener" data-stop style="text-decoration:underline">@${esc(i.insta.replace(/^@/,''))}</a>`:''}${i.contact?`<span class="mu">${esc(i.contact)}</span>`:''}${i.size||i.shoe?`<span class="mu">${i.size?'größe '+esc(i.size):''}${i.size&&i.shoe?' · ':''}${i.shoe?'schuh '+esc(i.shoe):''}</span>`:''}${i.notes?`<span class="mu">${esc(i.notes)}</span>`:''}</figcaption></figure>`).join('')}</div>`:empty('noch keine models','+ model');
   }
   if(tab==='teile'){
     h=P.length?grouped(P,'cat',OCAT,'ohne kategorie').map(([t,g])=>`<section class="grp"><h2>${esc(t)}[${g.length}]</h2><div class="pair">${g.map((i,n)=>`<figure class="fig blk" style="--i:${n}" data-edit="${esc(i.id)}" tabindex="0" role="button">${i.image?`<img class="ph c" src="${bl(i.image)}" alt="" loading="lazy">`:img('')}<figcaption class="cap"><span>${esc(i.name)}</span>${i.notes?`<span class="mu" style="white-space:pre-line">${esc(i.notes)}</span>`:''}${/^https:\/\//.test(i.link||'')?`<a class="mu" href="${esc(i.link)}" target="_blank" rel="noopener" data-stop style="text-decoration:underline">quelle</a>`:''}<span class="mu">${esc(nm(i.author))}</span></figcaption></figure>`).join('')}</div></section>`).join('')
@@ -244,7 +245,7 @@ function render(){
 /* ---------- form ---------- */
 let editing=null;
 function openForm(kind,data){
-  editing={kind,data};
+  editing={kind,data,photos:[...(data?.photos||[])]};
   const K=KINDS[kind],d=data||{},locs=mine('location');
   const f=K.f.map(([n,l,t,req,opt])=>{
     const v=d[n]??'';
@@ -252,6 +253,7 @@ function openForm(kind,data){
     if(t==='select')return `<label class="f">${l}<select name="${n}">${opt.map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select></label>`;
     if(t==='loc')return `<label class="f">${l}<select name="${n}"><option value="">—</option>${locs.map(x=>`<option value="${esc(x.id)}"${x.id===v?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`;
     if(t==='image')return assets?`<label class="f">${l}<input type="file" name="${n}" accept="image/*">${v?`<img class="prev" src="${bl(v)}" alt="">`:''}</label>`:`<p class="mu">bild-upload ist für dich gerade nicht verfügbar.</p>`;
+    if(t==='images')return assets?`<label class="f">${l}<input type="file" name="${n}" accept="image/*" multiple></label>${editing.photos.length?`<div class="mstrip">${editing.photos.map(id=>`<span class="phx">${img(id)}<button type="button" data-rm="${esc(id)}" aria-label="foto entfernen">×</button></span>`).join('')}</div>`:''}`:'';
     if(t==='color')return `<div class="f" style="display:grid;gap:4px"><span class="mu">${l}</span><div style="display:flex;gap:14px;align-items:center"><input type="color" name="${n}" value="${/^#[0-9a-f]{6}$/i.test(v)?v:'#111111'}" aria-label="farbe"><label class="chk"><input type="checkbox" name="useColor"${v?' checked':''}> verwenden</label></div></div>`;
     return `<label class="f">${l}<input type="${t}" name="${n}" value="${esc(v)}"${req?' required':''}></label>`;
   }).join('');
@@ -378,6 +380,7 @@ document.addEventListener('paste',e=>{
 });
 
 $('#frm').addEventListener('click',async e=>{
+  if(e.target.dataset.rm){editing.photos=editing.photos.filter(x=>x!==e.target.dataset.rm);e.target.parentElement.remove();return}
   if(e.target.id==='cancel'){$('#dlg').close();return}
   if(e.target.id==='del'){
     if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='wirklich löschen?';return}
@@ -390,6 +393,7 @@ $('#frm').addEventListener('submit',async e=>{
   const fd=new FormData(e.target),{kind,data}=editing,out={};
   for(const [n,,t] of KINDS[kind].f){
     if(t==='image'){const f=fd.get(n);if(f&&f.size){const b=$('#save');b.textContent='lädt hoch …';b.disabled=true;try{out[n]=await upload(f)}catch(err){status('upload fehlgeschlagen: '+err.message);b.disabled=false;b.textContent='speichern';return}}continue}
+    if(t==='images'){const ids=[...editing.photos],nf=fd.getAll(n).filter(f=>f&&f.size);if(nf.length){const b=$('#save');b.disabled=true;try{for(const [k,f] of nf.entries()){b.textContent=`lädt hoch ${k+1}/${nf.length} …`;ids.push(await upload(f))}}catch(err){status('upload fehlgeschlagen: '+err.message);b.disabled=false;b.textContent='speichern';return}}out[n]=ids;continue}
     if(t==='color'){out[n]=fd.get('useColor')?fd.get(n):'';continue}
     const v=fd.get(n);if(v!==null)out[n]=String(v).trim();
   }
