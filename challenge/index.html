@@ -30,7 +30,9 @@ main{width:min(56vw,720px);margin:0 auto;padding:24px 0 80px;display:grid;gap:48
 .intro{text-align:center;display:grid;gap:4px}
 .boards{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
 .board h2{font-size:12px;font-weight:400;margin-bottom:10px}
-.row{display:grid;grid-template-columns:18px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.av{width:22px;height:22px;border-radius:50%;object-fit:cover;background:var(--line);display:inline-grid;place-items:center;font-size:10px;color:var(--mute);flex:none;vertical-align:middle}
+.av.big{width:72px;height:72px;font-size:24px}
+.row{display:grid;grid-template-columns:18px 22px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);align-items:center}
 .row.you .n{text-decoration:underline;text-underline-offset:3px}
 .row.top .p{color:var(--red)}
 .form{display:grid;gap:14px;max-width:360px;margin:0 auto;width:100%}
@@ -39,7 +41,7 @@ main{width:min(56vw,720px);margin:0 auto;padding:24px 0 80px;display:grid;gap:48
 .chk{display:flex;gap:8px;align-items:center}
 .btn{border:1px solid var(--ink);padding:8px 16px;justify-self:start}
 .btn:hover{background:var(--ink);color:var(--paper)}
-.feed .row{grid-template-columns:70px 1fr auto}
+.feed .row{grid-template-columns:70px 1fr auto}.feed .row.p3{grid-template-columns:70px 22px 1fr}
 .x{color:var(--mute);min-height:auto}.x:hover{color:var(--red)}
 .gate{min-height:60vh;display:grid;place-content:center;text-align:center;gap:14px}
 #st{position:fixed;bottom:14px;left:0;right:0;text-align:center;color:var(--mute);pointer-events:none}
@@ -77,6 +79,9 @@ const week=()=>{const s=monday(wk),e=new Date(s);e.setDate(e.getDate()+6);return
 const kw=d=>{d=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));return Math.ceil(((d-new Date(Date.UTC(d.getUTCFullYear(),0,1)))/864e5+1)/7)};
 const fmt=n=>Math.round(n).toLocaleString('de-DE'),dec=n=>n.toLocaleString('de-DE',{maximumFractionDigits:1});
 const nm=u=>users[u]?.name||'?';
+const av=(u,c='')=>users[u]?.pic?`<img class="av ${c}" src="${esc(users[u].pic)}" alt="">`:`<span class="av ${c}" aria-hidden="true">${esc(nm(u)[0])}</span>`;
+// profilbild im browser auf 160px verkleinern, damit es klein in der datenbank liegt
+const shrink=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(i.width,i.height);c.width=c.height=160;c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,160,160);URL.revokeObjectURL(i.src);ok(c.toDataURL('image/jpeg',.8))};i.onerror=no;i.src=URL.createObjectURL(f)});
 const wd=d=>new Date(d+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'}).toLowerCase();
 
 function boards(){
@@ -87,7 +92,7 @@ function boards(){
   const wt=ids.map(u=>{const L=logs.filter(l=>l.uid==u&&l.kind=='weight'&&l.day<=e).sort((x,y)=>x.day.localeCompare(y.day)),inw=L.filter(inW);if(!inw.length)return null;
     const before=L.filter(l=>l.day<s).at(-1)||inw[0],cur=inw.at(-1),ch=(cur.v-before.v)/before.v*100,g=users[u].goal||'ab';
     return [u,g=='ab'?-ch:g=='zu'?ch:-Math.abs(ch),ch,cur.v]}).filter(Boolean).sort((x,y)=>y[1]-x[1]);
-  const list=(t,rows,show)=>`<section class="board"><h2>${t}</h2>${rows.length?rows.map((r,i)=>`<div class="row${r[0]==me?.uid?' you':''}${i==0?' top':''}"><span class="mu num">${i+1}</span><span class="n">${esc(nm(r[0]))}</span><span class="p num">${show(r)}</span></div>`).join(''):'<p class="mu">noch nichts eingetragen</p>'}</section>`;
+  const list=(t,rows,show)=>`<section class="board"><h2>${t}</h2>${rows.length?rows.map((r,i)=>`<div class="row${r[0]==me?.uid?' you':''}${i==0?' top':''}"><span class="mu num">${i+1}</span>${av(r[0])}<span class="n">${esc(nm(r[0]))}</span><span class="p num">${show(r)}</span></div>`).join(''):'<p class="mu">noch nichts eingetragen</p>'}</section>`;
   return `<div class="intro"><h1 style="font-size:12px;font-weight:400">challenge · woche ${kw(monday(wk))}</h1><p class="mu">${wd(s)} – ${wd(e)}${wk==0?' · läuft':''}</p></div>
   <div class="boards">${list('schritte',steps,r=>fmt(r[1]))}${list('gym',gym,r=>r[1]+'×')}${list('gewicht',wt,r=>`${r[2]>0?'+':r[2]<0?'−':'±'}${dec(Math.abs(r[2]))} %<span class="mu"> · ${GOAL[users[r[0]].goal||'ab']}</span>`)}</div>`}
 
@@ -104,10 +109,11 @@ function form(){
 const line=l=>l.kind=='steps'?`${fmt(l.v)} schritte`:l.kind=='gym'?`gym${l.note?' · '+esc(l.note):''}`:`${dec(l.v)} kg`;
 
 function feed(){const [s,e]=week(),W=logs.filter(l=>l.day>=s&&l.day<=e).sort((x,y)=>y.day.localeCompare(x.day)||y.at-x.at);
-  return `<div class="intro"><h1 style="font-size:12px;font-weight:400">feed · woche ${kw(monday(wk))}</h1></div><section class="feed">${W.length?W.map(l=>`<div class="row"><span class="mu">${wd(l.day)}</span><span>${esc(nm(l.uid))} · ${l.kind=='weight'?'gewicht eingetragen':line(l)}</span><span></span></div>`).join(''):'<p class="mu" style="text-align:center">noch nichts diese woche</p>'}</section>`}
+  return `<div class="intro"><h1 style="font-size:12px;font-weight:400">feed · woche ${kw(monday(wk))}</h1></div><section class="feed">${W.length?W.map(l=>`<div class="row p3"><span class="mu">${wd(l.day)}</span>${av(l.uid)}<span>${esc(nm(l.uid))} · ${l.kind=='weight'?'gewicht eingetragen':line(l)}</span><span></span></div>`).join(''):'<p class="mu" style="text-align:center">noch nichts diese woche</p>'}</section>`}
 
 function profil(){const u=users[me.uid]||{};
   return `<form class="form" id="pf"><div class="intro"><h1 style="font-size:12px;font-weight:400">profil</h1><p class="mu">${esc(me.email||'')}</p></div>
+  <label class="f" style="justify-items:start"><span class="mu">profilbild</span>${av(me.uid,'big')}<input type="file" name="pic" accept="image/*"></label>
   <label class="f"><span class="mu">name</span><input name="name" maxlength="16" required value="${esc(u.name||(me.displayName||'').split(' ')[0].toLowerCase())}"></label>
   <label class="f"><span class="mu">ziel beim gewicht</span><select name="goal">${Object.entries(GOAL).map(([k,v])=>`<option value="${k}"${(u.goal||'ab')==k?' selected':''}>${v}</option>`).join('')}</select></label>
   <button class="btn">speichern</button><button type="button" class="ul mu" id="out" style="justify-self:start">abmelden</button></form>`}
@@ -117,7 +123,7 @@ function render(){
   if(!me){$('#main').innerHTML=`<div class="gate"><p>challenge mit freunden</p><p class="mu">schritte, gym und gewicht – jede woche ein neues ranking</p><button class="btn" id="in" style="justify-self:center">mit google anmelden</button></div>`;$('#in').onclick=signIn;$('#meBtn').hidden=true;return}
   const t=location.hash.slice(1)||'ranking',need=!users[me.uid];const v=need?'profil':t;
   document.querySelectorAll('#side a').forEach(a=>a.toggleAttribute('aria-current',a.hash=='#'+v));
-  $('#meBtn').hidden=false;$('#meBtn').textContent=users[me.uid]?.name||'profil';
+  $('#meBtn').hidden=false;$('#meBtn').innerHTML=`<span style="display:inline-flex;gap:8px;align-items:center">${esc(users[me.uid]?.name||'profil')}${users[me.uid]?av(me.uid):''}</span>`;
   $('#main').innerHTML=v=='eintragen'?form():v=='feed'?feed():v=='profil'?(need?'<p class="mu" style="text-align:center">wähl zuerst deinen namen und dein ziel</p>':'')+profil():boards();
 }
 addEventListener('hashchange',render);
@@ -126,7 +132,7 @@ $('#meBtn').onclick=()=>location.hash='profil';
 
 document.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),uid=me.uid;
   try{
-  if(e.target.id=='pf'){await fs.setDoc(fs.doc(db,'ch_users',uid),{name:String(f.get('name')).trim().toLowerCase().slice(0,16),goal:f.get('goal')});status('gespeichert');location.hash='ranking';return}
+  if(e.target.id=='pf'){const pf=f.get('pic'),pic=pf&&pf.size?await shrink(pf):users[uid]?.pic,d={name:String(f.get('name')).trim().toLowerCase().slice(0,16),goal:f.get('goal')};if(pic)d.pic=pic;await fs.setDoc(fs.doc(db,'ch_users',uid),d);status('gespeichert');location.hash='ranking';return}
   const day=f.get('day'),at=Date.now(),w=[];
   if(f.get('steps'))w.push(fs.setDoc(fs.doc(db,'ch_logs',`${uid}_${day}_steps`),{uid,day,kind:'steps',v:Math.round(+f.get('steps')),at}));
   if(f.get('kg'))w.push(fs.setDoc(fs.doc(db,'ch_logs',`${uid}_${day}_weight`),{uid,day,kind:'weight',v:Math.round(+f.get('kg')*10)/10,at}));
