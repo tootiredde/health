@@ -41,11 +41,17 @@ main{width:min(56vw,720px);margin:0 auto;padding:24px 0 80px;display:grid;gap:48
 .chk{display:flex;gap:8px;align-items:center}
 .btn{border:1px solid var(--ink);padding:8px 16px;justify-self:start}
 .btn:hover{background:var(--ink);color:var(--paper)}
-.feed .row{grid-template-columns:70px 1fr auto}.feed .row.p3{grid-template-columns:70px 22px 1fr}
+.feed .row{grid-template-columns:70px 1fr auto}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--ink)}
+.day{padding:10px 8px 16px;border-right:1px solid var(--line);min-height:180px;display:grid;align-content:start;gap:10px}.day:last-child{border-right:0}
+.day h2{font-size:12px;font-weight:400;display:flex;justify-content:space-between;color:var(--mute)}.day h2 b{font-weight:400;color:var(--ink)}
+.day.now h2 b{background:var(--ink);color:var(--paper);border-radius:50%;width:20px;height:20px;display:grid;place-items:center}
+.evs{display:grid;gap:10px;align-content:start}
+.ev{display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:start;line-height:1.35}
 .x{color:var(--mute);min-height:auto}.x:hover{color:var(--red)}
 .gate{min-height:60vh;display:grid;place-content:center;text-align:center;gap:14px}
 #st{position:fixed;bottom:14px;left:0;right:0;text-align:center;color:var(--mute);pointer-events:none}
-@media(max-width:760px){.side{position:static;translate:none;display:flex;justify-content:center;gap:18px;padding:0 16px 8px}main{width:calc(100% - 32px)}.boards{grid-template-columns:1fr;gap:40px}.wm img{height:13px}}
+@media(max-width:760px){.side{position:static;translate:none;display:flex;justify-content:center;gap:18px;padding:0 16px 8px}main{width:calc(100% - 32px)}.cal{grid-template-columns:1fr}.day{border-right:0;border-bottom:1px solid var(--line);min-height:0;grid-template-columns:44px 1fr;column-gap:12px}.day h2{flex-direction:column;justify-content:start;gap:2px}.boards{grid-template-columns:1fr;gap:40px}.wm img{height:13px}}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
@@ -108,8 +114,11 @@ function form(){
   <section class="feed"><h2 style="font-size:12px;font-weight:400;margin-bottom:10px">deine einträge diese woche</h2>${mine.length?mine.map(l=>`<div class="row"><span class="mu">${wd(l.day)}</span><span>${line(l)}</span><button class="x" data-del="${esc(l.id)}" aria-label="eintrag löschen">×</button></div>`).join(''):'<p class="mu">noch keine</p>'}</section>`}
 const line=l=>l.kind=='steps'?`${fmt(l.v)} schritte`:l.kind=='gym'?`gym${l.note?' · '+esc(l.note):''}`:`${dec(l.v)} kg`;
 
-function feed(){const [s,e]=week(),W=logs.filter(l=>l.day>=s&&l.day<=e).sort((x,y)=>y.day.localeCompare(x.day)||y.at-x.at);
-  return `<div class="intro"><h1 style="font-size:12px;font-weight:400">feed · woche ${kw(monday(wk))}</h1></div><section class="feed">${W.length?W.map(l=>`<div class="row p3"><span class="mu">${wd(l.day)}</span>${av(l.uid)}<span>${esc(nm(l.uid))} · ${l.kind=='weight'?'gewicht eingetragen':line(l)}</span><span></span></div>`).join(''):'<p class="mu" style="text-align:center">noch nichts diese woche</p>'}</section>`}
+// feed als wochenkalender: eine spalte pro tag, heute hervorgehoben
+function feed(){const st=monday(wk),today=ds(new Date());
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(st);d.setDate(d.getDate()+i);return ds(d)});
+  return `<div class="intro"><h1 style="font-size:12px;font-weight:400">feed · woche ${kw(st)}</h1></div><div class="cal">${days.map(d=>{const L=logs.filter(l=>l.day==d).sort((x,y)=>y.at-x.at),dt=new Date(d+'T12:00');
+    return `<section class="day${d==today?' now':''}"><h2><span>${dt.toLocaleDateString('de-DE',{weekday:'short'}).replace('.','').toLowerCase()}</span><b class="num">${dt.getDate()}</b></h2><div class="evs">${L.map(l=>`<div class="ev">${av(l.uid)}<span><span class="mu">${esc(nm(l.uid))}</span><br>${l.kind=='weight'?'gewicht':line(l)}</span></div>`).join('')||'<p class="mu">–</p>'}</div></section>`}).join('')}</div>`}
 
 function profil(){const u=users[me.uid]||{};
   return `<form class="form" id="pf"><div class="intro"><h1 style="font-size:12px;font-weight:400">profil</h1><p class="mu">${esc(me.email||'')}</p></div>
