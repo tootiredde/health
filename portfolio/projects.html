@@ -2,566 +2,256 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>projects | tootired</title>
+  <meta name="description" content="A glimpse into my design work from 2024 to 2026." />
+  <meta property="og:title" content="projects | tootired" />
+  <meta property="og:description" content="A glimpse into my design work from 2024 to 2026." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tootiredde.github.io/health/portfolio/projects.html" />
+  <meta property="og:image" content="https://tootiredde.github.io/health/portfolio/images/02.jpg" />
+  <link rel="stylesheet" href="tt.css" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      background: #ffffff;
-      color: #111111;
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    }
-    a { color: inherit; text-decoration: none; }
+    html { scroll-behavior: smooth; scroll-snap-type: y mandatory; }
+    main { padding: 0 var(--gut); }
+    .nr { color: var(--mute); }
 
-    /* ===== Navigation (wie Startseite) ===== */
-    .topnav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 20;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      padding: 32px 32px 16px;
-    }
-    .topnav::before {
-      content: "";
-      position: absolute;
-      left: 0; right: 0; top: 0;
-      height: 150px;
-      z-index: -1;
-      background: linear-gradient(rgba(255,255,255,.95) 35%, rgba(255,255,255,0));
-      pointer-events: none;
-    }
-    .topnav a { transition: opacity .2s; }
-    .topnav a:hover { opacity: .5; }
-    .topnav .left   { justify-self: start; font-size: 13px; }
-    .topnav .center { justify-self: center; font-size: 16px; }
-    .topnav .right  { justify-self: end; font-size: 13px; }
+    /* ===== Projektliste im Menü: aktuelles Projekt dunkel, mit Beschreibung ===== */
+    .side .liste { margin: 6px 0 10px; }
+    .liste a { display: flex; gap: 10px; color: var(--mute); transition: color .4s, background-size .35s var(--weich); }
+    .liste .nr { width: 14px; }
+    .liste p { max-height: 0; overflow: hidden; padding-left: 24px; font-size: 11px; color: var(--mute); transition: max-height .5s ease; }
+    .liste .aktiv a, .liste a:hover { color: var(--ink); }
+    .liste .aktiv p { max-height: 20px; }
 
-    /* ===== Seitenaufbau ===== */
-    main { padding: 140px 32px 120px; }
-
-    .head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 24px;
-      margin-bottom: 96px;
-      font-size: 13px;
-    }
-    .head .count { color: #999; }
-
-    /* Projekt-Index oben */
-    .index { list-style: none; font-size: 13px; line-height: 1.9; }
-    .index a { display: inline-flex; gap: 14px; transition: opacity .2s; }
-    .index a:hover { opacity: .5; }
-    .index .nr { color: #999; width: 22px; }
-
-    /* Ein Projekt */
-    .project {
-      display: grid;
-      grid-template-columns: 240px 1fr;
-      gap: 32px;
-      padding: 48px 0 96px;
-      border-top: 1px solid #ececec;
-      scroll-margin-top: 90px;
-    }
-    .meta {
-      position: sticky;
-      top: 100px;
-      align-self: start;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-    .meta .nr { color: #999; display: block; margin-bottom: 6px; }
-    .meta h2 { font-size: 16px; font-weight: 400; margin-bottom: 10px; }
-    .meta .info { color: #999; }
-
-    /* Bilder: unterschiedliche Größen, unregelmäßig */
-    .bilder video { display: block; height: auto; }
-    .bilder {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      gap: 16px;
-    }
-    .bilder img {
-      display: block;
-      height: auto;
-      cursor: zoom-in;
-      filter: blur(14px);
-      opacity: .6;
-      transform: translateZ(0);          /* eigene GPU-Ebene: flüssiger in Safari */
-      will-change: filter, opacity;
-      transition: filter 1.2s ease, opacity 1.2s ease;
-    }
-    .bilder img.sichtbar { filter: blur(0); opacity: 1; }
-    .bilder img:hover { transform: scale(1.015); }
-    .s { width: calc(22% - 12px); }
-    .m { width: calc(30% - 11px); }
-    .l { width: calc(44% - 9px); }
-    .bilder > :nth-child(2) { margin-top: 64px; }
-    .bilder > :nth-child(3) { margin-top: 24px; }
-    .bilder > :nth-child(4) { margin-top: 88px; }
-
-    /* Großansicht */
-    .lightbox {
-      position: fixed; inset: 0; z-index: 50;
-      background: rgba(255,255,255,.97);
-      display: flex; align-items: center; justify-content: center;
-      padding: 64px 32px;
-      opacity: 0; pointer-events: none;
-      transition: opacity .35s ease;
-      cursor: zoom-out;
-    }
-    .lightbox.offen { opacity: 1; pointer-events: auto; }
-    .lightbox img {
-      max-width: 100%; max-height: 100%;
-      object-fit: contain;
-      transform: scale(.96);
-      transition: transform .45s ease;
-    }
-    .lightbox.offen img { transform: scale(1); }
-
-    footer { padding: 0 32px 40px; font-size: 13px; color: #999; display: flex; justify-content: space-between; }
-
-    @media (max-width: 800px) {
-      .topnav { padding: 20px 16px 12px; }
-      .topnav .left, .topnav .right { font-size: 12px; }
-      .topnav .center { font-size: 14px; }
-      main { padding: 110px 16px 80px; }
-      .head { flex-direction: column; align-items: flex-start; margin-bottom: 56px; }
-      .project { grid-template-columns: 1fr; gap: 20px; padding: 32px 0 64px; }
-      .meta { position: static; }
-      .s, .m { width: calc(50% - 8px); }
-      .l { width: 100%; }
-      .bilder > :nth-child(n) { margin-top: 0; }
-      footer { padding: 0 16px 32px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .bilder img { filter: none; opacity: 1; transition: none; }
-    }
+    /* ===== Startansicht mit Skizzenbuch ===== */
+    .start { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; scroll-snap-align: start; }
+    .start img { min-height: 0; max-width: 100%; height: 70vh; object-fit: contain; }
+    .start .liste { display: none; }
 
     /* ===== Ein Bild pro Bildschirm: jedes Scrollen zeigt das nächste ===== */
-    html { scroll-snap-type: y mandatory; }
-    .head { min-height: 100vh; margin-bottom: 0; align-items: center; scroll-snap-align: start; }
-    .project { padding: 0; border-top: 0; display: block; position: relative; }
-    .meta {
-      position: sticky;
-      top: calc(50vh - 38px);  /* auf Höhe der Vorschau-Leiste rechts (Bildschirmmitte) */
-      height: 0;             /* nimmt keinen Platz weg, bleibt links stehen */
-      z-index: 2;
-      width: 220px;
+    .bilder { display: flex; flex-direction: column; align-items: center; }
+    .bilder > * {
+      flex: none; display: block; width: auto; object-fit: contain;
+      scroll-snap-align: center; scroll-snap-stop: always;
     }
-    .bilder { display: block; }
-    .bilder > img, .bilder > video {
-      display: block;
-      width: auto !important;
-      max-width: calc(100% - 520px);
-      height: calc(100vh - 290px);
-      object-fit: contain;
-      margin: 0 auto !important;
-      scroll-snap-align: center;
-      scroll-snap-stop: always;
-    }
-    .bilder > * + * { margin-top: 0 !important; }
-    /* Abstand, damit immer genau ein Bild in der Mitte steht */
-    .bilder > img, .bilder > video { margin: 145px auto 290px !important; }  /* Abstand = genau ein Bildschirm pro Bild */
-    .bilder img:hover { transform: none; }
-    /* Unsichtbarer Rand IM Bild-Element: die Unschärfe läuft dort weich aus,
-       statt vom Browser an der Bildkante hart abgeschnitten zu werden */
+    .bilder > video { height: calc(100vh - 290px); margin: 145px 0; max-width: calc(100% - 520px); }
+    .bilder > video.quer { max-width: min(680px, calc(100% - 520px)); }
+    /* Unsichtbarer Rand IM Bild: die Unschärfe läuft dort weich aus, statt an der Bildkante hart abzuschneiden */
     .bilder > img {
-      box-sizing: border-box;
-      padding: 40px;
-      height: calc(100vh - 290px + 80px);
-      max-width: calc(100% - 520px + 80px);
-      margin: 105px auto 250px !important;
+      padding: 40px; height: calc(100vh - 210px); margin: 105px 0; max-width: calc(100% - 440px);
+      cursor: zoom-in; filter: blur(14px); opacity: .6; transform: translateZ(0);
+      transition: filter 1.2s ease, opacity 1.2s ease;
     }
-    .bilder > img.quer { max-width: min(760px, calc(100% - 440px)) !important; }
-    /* Querformat etwas kleiner (Höhe bleibt gleich, damit das Einrasten stimmt) */
-    .bilder > .quer { max-width: min(680px, calc(100% - 520px)) !important; }
-    footer { scroll-snap-align: end; }
+    .bilder > img.quer { max-width: min(760px, calc(100% - 440px)); }
+    .bilder > img.sichtbar { filter: none; opacity: 1; }
+    @media (min-width: 1001px) { .meta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 
-    @media (max-width: 800px) {
-      .meta { position: sticky; top: 64px; height: 0; width: auto; }
-      .bilder > img, .bilder > video {
-        max-width: 100%;
-        height: calc(100vh - 250px);
-      }
-      .bilder > .quer { max-width: 88% !important; }
-      .bilder > img, .bilder > video {
-        margin: 100px auto 250px !important;
-      }
-      .bilder > img {
-        padding: 28px;
-        height: calc(100vh - 250px + 56px);
-        max-width: calc(100% + 56px);
-        margin: 72px -28px 222px !important;
-        margin-left: auto !important; margin-right: auto !important;
-      }
-      .bilder > img.quer { max-width: calc(88% + 56px) !important; }
-      /* Hochformat am Handy kleiner, damit es nicht gequetscht wirkt (Abstände bleiben gleich) */
-      .bilder > img:not(.quer), .bilder > video:not(.quer) { max-width: calc(76% + 56px) !important; }
-      .bilder img { filter: blur(12px); }
-      .bilder img.sichtbar { filter: blur(0); }
-    }
-
-    /* ===== Vorschau-Leiste unten (wie in der Fotos-App) ===== */
+    /* ===== Vorschau-Leiste: nur das aktuelle Bild ist scharf ===== */
     .leiste {
-      position: fixed;
-      right: 32px; top: 50%;
-      transform: translateY(-50%);
-      z-index: 30;
-      display: flex;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity .4s ease;
+      position: fixed; right: var(--gut); top: 50%; translate: 0 -50%; z-index: 12;
+      display: flex; flex-direction: column; align-items: flex-end;
+      visibility: hidden; opacity: 0; transition: opacity .4s ease, visibility 0s linear .4s;
     }
-    .leiste.zeigen { opacity: 1; }
-    .leiste-innen {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 0;
-      overflow: visible;   /* Unschärfe darf über den Rand laufen */
-      padding: 6px;
-      border-radius: 0;
-      background: transparent;
-      pointer-events: auto;
-      scroll-behavior: smooth;
-    }
-    .leiste-innen::-webkit-scrollbar { display: none; }
+    .leiste.zeigen { visibility: visible; opacity: 1; transition: opacity .4s ease; }
     .leiste button {
-      flex: 0 0 auto;
-      width: 42px; height: 58px;
-      padding: 0; border: 0;
-      border-radius: 0;
-      overflow: visible;   /* Unschärfe läuft weich über die Ecken */
-      cursor: pointer;
-      background: transparent;
-      opacity: .45;
-      margin: 2px 0;
-      /* weiche Übergänge beim Wechsel */
-      transition: width .45s ease, height .45s ease,
-                  margin .6s cubic-bezier(.22,.61,.36,1), opacity .6s ease;
+      flex: none; width: 42px; height: 58px; margin: 2px 0; opacity: .45;
+      transition: width .45s ease, height .45s ease, margin .6s cubic-bezier(.22,.61,.36,1), opacity .6s ease;
     }
     .leiste button:hover { opacity: .9; }
-    .leiste button.aktiv { width: 68px; height: 92px; opacity: .85; margin: 5px 0; }
-    .leiste .trenner { display: none !important; }
-    /* ausgeblendete Vorschauen klappen weich zusammen statt zu springen */
-    .leiste button.versteckt { height: 0; margin: 0; opacity: 0; pointer-events: none; }
-    .leiste button img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-      filter: blur(4px); transition: filter .6s ease;
-      /* weiche, eckige Kanten (nicht rund) */
+    .leiste button.aktiv { width: 68px; height: 92px; margin: 5px 0; opacity: 1; }
+    .leiste button.versteckt { height: 0; margin: 0; opacity: 0; visibility: hidden; }
+    .leiste img {
+      width: 100%; height: 100%; object-fit: cover; display: block; filter: blur(4px); transition: filter .6s ease;
       -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent), linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
       -webkit-mask-composite: source-in;
       mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent), linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
       mask-composite: intersect;
     }
     .leiste button:hover img { filter: blur(1px); }
-    .leiste button.aktiv img { filter: none; -webkit-mask-image: none; mask-image: none; }  /* nur das aktuelle Bild ist scharf */
-    .leiste .trenner { flex: 0 0 auto; width: 1px; height: 28px; background: rgba(0,0,0,.15); margin: 0 6px; }
-    @media (max-width: 800px) {
-      /* Handy: Leiste unten, waagerecht */
-      .leiste { left: 0; right: 0; top: auto; bottom: 12px; transform: none; justify-content: center; }
-      .leiste-innen { flex-direction: row; align-items: center; }
-      .leiste button { margin: 0 2px; }
-      .leiste button.aktiv { margin: 0 4px; }
-      .leiste button.versteckt { width: 0; height: 36px; margin: 0; }
-      .leiste button { width: 24px; height: 36px; }
-      .leiste button.aktiv { width: 40px; height: 54px; }
-    }
+    .leiste button.aktiv img { filter: none; -webkit-mask-image: none; mask-image: none; }
 
-    /* ===== Startansicht der Projektseite mit Titelbild ===== */
-    .head {
-      display: grid !important;
-      grid-template-columns: 240px 1fr 240px;
-      align-items: center !important;
-      gap: 32px;
-    }
-    .head .index { grid-column: 1; grid-row: 1; }
-    .head .count { grid-column: 3; grid-row: 1; justify-self: end; }
-    .titelbild {
-      grid-column: 2; grid-row: 1;
-      justify-self: center;
-      width: auto;
-      height: min(70vh, 100%);
-      max-height: 70vh;
-      max-width: 100%;
-      object-fit: contain;
-      display: block;
-      opacity: 0;
-      animation: titelEin 2.5s ease-out 0.3s forwards;  /* blendet langsam ein wie das Logo */
-    }
-    @keyframes titelEin {
-      from { opacity: 0; filter: blur(6px); transform: translateY(12px); }
-      to   { opacity: 1; filter: blur(0);   transform: translateY(0); }
-    }
-    @media (prefers-reduced-motion: reduce) { .titelbild { animation: none; opacity: 1; } }
-    @media (max-width: 800px) {
-      .head { grid-template-columns: 1fr !important; gap: 16px; align-content: center; }
-      .head .index, .head .count { grid-column: 1; grid-row: auto; justify-self: start; }
-      .titelbild { grid-column: 1; grid-row: auto; height: auto; width: 100%; max-height: 55vh; }
-    }
-
-    /* ===== Nächstes Projekt: unten links, Klick überspringt ===== */
-    .naechstes {
-      position: fixed;
-      left: 32px; bottom: 32px;
-      z-index: 30;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 0; border: 0;
-      background: none;
-      font: inherit;
-      font-size: 13px;
-      color: #111;
-      text-align: left;
-      cursor: pointer;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .5s ease;
-    }
-    .naechstes.zeigen { opacity: 1; pointer-events: auto; }
-    .naechstes img {
-      width: 42px; height: 56px;
-      object-fit: cover;
-      display: block;
-      filter: blur(2px);
-      opacity: .7;
-      transition: filter .4s ease, opacity .4s ease;
-    }
-    .naechstes:hover img { filter: none; opacity: 1; }
-    .naechstes .klein { display: block; color: #999; font-size: 11px; margin-bottom: 2px; }
-    .naechstes .name { transition: opacity .3s ease; }
-    .naechstes:hover .name { opacity: .5; }
-    .naechstes .pfeil { transition: transform .3s ease; }
-    .naechstes:hover .pfeil { transform: translateX(3px); }
-    @media (max-width: 800px) {
-      .naechstes { left: 16px; bottom: 76px; font-size: 12px; }
-      .naechstes img { width: 32px; height: 42px; }
-    }
+    .naechstes { display: none; }
 
     /* ===== Letzte Seite mit Zitat ===== */
-    .zitat-seite {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      scroll-snap-align: center;
-      scroll-snap-stop: always;
-    }
+    .zitat-seite { min-height: 100vh; display: grid; place-content: center; text-align: center; scroll-snap-align: center; scroll-snap-stop: always; }
     .zitat {
-      font-size: clamp(15px, 1.3vw, 18px);
-      line-height: 1.35;
-      letter-spacing: -.01em;
-      opacity: 0;
-      filter: blur(6px);
-      transform: translateY(12px);
+      font-size: clamp(18px, 1.6vw, 24px); line-height: 1.25; letter-spacing: -.02em;
+      opacity: 0; filter: blur(6px); transform: translateY(12px);
       transition: opacity 2s ease-out, filter 2s ease-out, transform 2s ease-out;
     }
-    .zitat.sichtbar { opacity: 1; filter: blur(0); transform: none; }
-    /* "tootired?" sieht aus wie mit der Maus markiert (wie zum Kopieren) */
-    .markiert {
-      background-image: linear-gradient(#dcdcdc, #dcdcdc);
-      background-repeat: no-repeat;
-      background-position: left center;
-      background-size: 0% 100%;
-      padding: 0 1px;
-      transition: background-size .9s cubic-bezier(.65,0,.35,1) 2.2s;  /* wird nach dem Einblenden markiert */
-    }
+    .zitat.sichtbar { opacity: 1; filter: none; transform: none; }
+    /* "tootired?" wird nach dem Einblenden wie mit der Maus markiert */
+    .markiert { padding: 0 1px; background: linear-gradient(#dcdcdc, #dcdcdc) left center / 0 100% no-repeat; transition: background-size .9s cubic-bezier(.65,0,.35,1) 2.2s; }
     .zitat.sichtbar .markiert { background-size: 100% 100%; }
-    .markiert::selection, .zitat ::selection { background: #dcdcdc; }
 
-    /* ===== Projektliste links: alle Projekte, aktuelles hervorgehoben ===== */
-    .projektliste {
-      position: fixed;
-      left: 32px; top: 50%;
-      transform: translateY(-50%);
-      z-index: 25;
-      list-style: none;
-      font-size: 11px;
-      line-height: 1.45;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .5s ease;
+    footer { padding: 0 var(--gut) 24px; color: var(--mute); display: flex; justify-content: space-between; scroll-snap-align: end; }
+
+    @media (max-width: 1000px) {
+      .start { height: 100svh; align-items: flex-start; justify-content: space-between; padding: 64px 0 24px; }
+      .start .liste { display: grid; gap: 6px; list-style: none; font-size: 13px; }
+      .start .liste a { color: var(--ink); }
+      .start .liste p { display: none; }
+      .start img { height: auto; flex: 1; align-self: center; }
+      .start > p { align-self: center; }
+
+      .meta { position: sticky; top: 60px; height: 0; z-index: 2; }
+      .meta h2 { font-size: 13px; font-weight: 400; }
+      .meta h2 .nr { margin-right: 8px; }
+      .meta p { color: var(--mute); padding-left: 26px; }
+
+      .bilder > video { height: calc(100vh - 250px); margin: 125px 0; max-width: 76%; }
+      .bilder > video.quer { max-width: 88%; }
+      .bilder > img { padding: 28px; height: calc(100vh - 194px); margin: 97px 0; max-width: calc(76% + 56px); filter: blur(12px); }
+      .bilder > img.quer { max-width: calc(88% + 56px); }
+
+      /* Leiste unten, waagerecht */
+      .leiste { left: 0; right: 0; top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); translate: none; flex-direction: row; justify-content: center; align-items: center; pointer-events: none; }
+      .leiste button { width: 24px; height: 36px; margin: 0 2px; pointer-events: auto; }
+      .leiste button.aktiv { width: 40px; height: 54px; margin: 0 4px; }
+      .leiste button.versteckt { width: 0; height: 36px; margin: 0; }
+
+      /* Sprung zum nächsten Projekt */
+      .naechstes { display: block; position: fixed; left: var(--gut); bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 12; padding: 8px 0; visibility: hidden; opacity: 0; transition: opacity .5s; }
+      .naechstes.zeigen { visibility: visible; opacity: 1; }
     }
-    .projektliste.zeigen { opacity: 1; pointer-events: auto; }
-    .projektliste li + li { margin-top: 3px; }
-    .projektliste button {
-      display: flex; gap: 10px; align-items: baseline;
-      padding: 0; border: 0; background: none;
-      font: inherit; color: #b5b5b5; text-align: left;
-      cursor: pointer;
-      transition: color .4s ease, font-size .4s ease;
-    }
-    .projektliste button:hover { color: #555; }
-    .projektliste .nr { font-size: 10px; width: 16px; }
-    .projektliste .info {
-      display: block; max-height: 0; overflow: hidden;
-      color: #999; font-size: 11px; padding-left: 26px;
-      transition: max-height .5s ease, margin .5s ease;
-    }
-    /* aktuelles Projekt: dunkel, größer, mit Beschreibung */
-    .projektliste li.aktiv button { color: #111; font-size: 13px; }
-    .projektliste li.aktiv .info { max-height: 40px; margin: 2px 0 4px; }
-    /* auf großen Bildschirmen ersetzt die Liste den einzelnen Titel und den "nächstes Projekt"-Link */
-    @media (min-width: 801px) {
-      .project .meta { visibility: hidden; }
-      .naechstes { display: none !important; }
-    }
-    @media (max-width: 800px) { .projektliste { display: none; } }
   </style>
 </head>
 <body>
 
-  <nav class="topnav">
-    <a href="about.html" class="left">about me</a>
-    <a href="./" class="center">projects</a>
-    <a href="contact.html" class="right">contact</a>
+  <header class="top">
+    <button class="menu-knopf" type="button" aria-expanded="false" aria-controls="menu">menu</button>
+    <a class="marke" href="./"><img src="images/logo.png" width="1400" height="208" alt="manh duy anh lu | tootired" /></a>
+  </header>
+  <nav class="side" id="menu">
+    <ul>
+      <li><a href="projects.html" aria-current="page">projects</a>
+        <ul class="liste">
+          <li><a href="#p1"><span class="nr">01</span>create_creator_creative</a><p>creative direction, t-shirt</p></li>
+          <li><a href="#p2"><span class="nr">02</span>stock_image_campaign</a><p>creative direction, t-shirt</p></li>
+          <li><a href="#p3"><span class="nr">03</span>yongheng_campaign</a><p>creative direction, video editing</p></li>
+          <li><a href="#p4"><span class="nr">04</span>tootired_campaign</a><p>creative direction, styling, design</p></li>
+          <li><a href="#p5"><span class="nr">05</span>redstring_theory</a><p>creative direction, outfit design, styling</p></li>
+          <li><a href="#p6"><span class="nr">06</span>wrap_hoodie</a><p>creative direction, hoodie</p></li>
+          <li><a href="#p7"><span class="nr">07</span>marketing_campaign</a><p>creative direction, details, editing</p></li>
+        </ul>
+      </li>
+      <li><a href="about.html">about me</a></li>
+      <li><a href="contact.html">contact</a></li>
+    </ul>
   </nav>
 
   <main>
-    <div class="head">
-      <!-- Projekt-Index: Namen hier anpassen -->
-      <ul class="index">
-        <li><a href="#p1"><span class="nr">01</span>create_creator_creative</a></li>
-        <li><a href="#p2"><span class="nr">02</span>stock_image_campagne</a></li>
-        <li><a href="#p3"><span class="nr">03</span>yongheng_campagne</a></li>
-        <li><a href="#p4"><span class="nr">04</span>tootired_campagne</a></li>
-        <li><a href="#p5"><span class="nr">05</span>redstring_theory</a></li>
-        <li><a href="#p6"><span class="nr">06</span>wrap_hoodie</a></li>
-        <li><a href="#p7"><span class="nr">07</span>marketing_campagne</a></li>
-      </ul>
-      <span class="count">2024 — 2026</span>
-      <!-- Titelbild der Projektseite -->
-      <img class="titelbild" src="images/29.jpg" width="1285" height="1600" alt="tootired Skizzenbuch" />
+    <div class="start">
+      <img class="ein" src="images/29.jpg" width="1285" height="1600" alt="open sketchbook with hoodie drafts, fabric sample and notes" />
+      <p>2024 — 2026</p>
     </div>
 
-    <!-- ===== Projekt 01 ===== -->
     <section class="project" id="p1">
       <div class="meta">
-        <span class="nr">01</span>
-        <h2>create_creator_creative</h2>
-        <p class="info">creative direction, t-shirt</p>
+        <h2><span class="nr">01</span> create_creator_creative</h2>
+        <p>creative direction, t-shirt</p>
       </div>
       <div class="bilder">
-        <img class="m" src="images/22.jpg" width="1200" height="1600" alt="" loading="lazy" />
-        <img class="m" src="images/25.jpg" width="1118" height="1600" alt="" loading="lazy" />
-        <img class="l" src="images/13.jpg" width="1199" height="1600" alt="" loading="lazy" />
-        <img class="m" src="images/26.jpg" width="1206" height="1600" alt="" loading="lazy" />
-        <img class="m" src="images/27.jpg" width="1143" height="1600" alt="" loading="lazy" />
-        <img class="m" src="images/23.jpg" width="1600" height="1200" alt="" loading="lazy" />
-        <img class="l" src="images/01.jpg" width="1600" height="1100" alt="" loading="lazy" />
+        <img src="images/22.jpg" width="1200" height="1600" alt="black t-shirt with a blue print, portrait against a white wall" loading="lazy" />
+        <img src="images/25.jpg" width="1118" height="1600" alt="black t-shirt with a blue print and white knee socks on white sheets" loading="lazy" />
+        <img src="images/13.jpg" width="1199" height="1600" alt="black t-shirt with a blue print on the back, lying on white sheets" loading="lazy" />
+        <img src="images/26.jpg" width="1206" height="1600" alt="black t-shirt with a blue print, lying upside down between hair clips" loading="lazy" />
+        <img src="images/27.jpg" width="1143" height="1600" alt="black t-shirt, lying with outstretched arms on white sheets" loading="lazy" />
+        <img class="quer" src="images/23.jpg" width="1600" height="1200" alt="black t-shirt with a blue print, holding a handheld console" loading="lazy" />
+        <img class="quer" src="images/01.jpg" width="1600" height="1100" alt="black t-shirt with blue print from behind, hair clips and a handheld console on a white bed" loading="lazy" />
       </div>
     </section>
 
-    <!-- ===== Projekt 02 ===== -->
     <section class="project" id="p2">
       <div class="meta">
-        <span class="nr">02</span>
-        <h2>stock_image_campagne</h2>
-        <p class="info">creative direction, t-shirt</p>
+        <h2><span class="nr">02</span> stock_image_campaign</h2>
+        <p>creative direction, t-shirt</p>
       </div>
       <div class="bilder">
-        <img class="l" src="images/05.jpg" width="1600" height="1066" alt="" loading="lazy" />
-        <img class="m" src="images/14.jpg" width="1280" height="1600" alt="" loading="lazy" />
-        <img class="s" src="images/15.jpg" width="1280" height="1600" alt="" loading="lazy" />
+        <img class="quer" src="images/05.jpg" width="1600" height="1066" alt="three poses in a black tootired t-shirt, styled like a stock photo" loading="lazy" />
+        <img src="images/14.jpg" width="1280" height="1600" alt="black tootired t-shirt with white earphones, hair in motion" loading="lazy" />
+        <img src="images/15.jpg" width="1280" height="1600" alt="black tootired t-shirt with grey shorts, arms raised" loading="lazy" />
       </div>
     </section>
 
-    <!-- ===== Projekt 03 ===== -->
     <section class="project" id="p3">
       <div class="meta">
-        <span class="nr">03</span>
-        <h2>yongheng_campagne</h2>
-        <p class="info">creative direction, video editing</p>
+        <h2><span class="nr">03</span> yongheng_campaign</h2>
+        <p>creative direction, video editing</p>
       </div>
       <div class="bilder">
-        <!-- Video: läuft stumm in Dauerschleife -->
-        <video class="l" poster="images/yong-video-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="metadata">
+        <video class="quer" poster="images/yong-video-poster.jpg" width="1280" height="720" aria-label="yongheng_campaign, video" muted loop playsinline preload="metadata">
           <source src="images/yong-video.webm" type="video/webm" />
           <source src="images/yong-video.mp4" type="video/mp4" />
         </video>
-        <img class="m" src="images/02.jpg" width="1600" height="1200" alt="" loading="lazy" />
-        <img class="m" src="images/03.jpg" width="1600" height="1200" alt="" loading="lazy" />
-        <img class="m" src="images/24.jpg" width="1600" height="1200" alt="" loading="lazy" />
-        <video class="l" poster="images/yong-video2-poster.jpg" width="1280" height="720" autoplay muted loop playsinline preload="metadata">
+        <img class="quer" src="images/02.jpg" width="1600" height="1200" alt="dark longsleeve between office towers, seen from below" loading="lazy" />
+        <img class="quer" src="images/03.jpg" width="1600" height="1200" alt="dark yongheng longsleeve in front of a river and a skyline" loading="lazy" />
+        <img class="quer" src="images/24.jpg" width="1600" height="1200" alt="dark longsleeve and knitted hat with a safety pin in front of a skyline" loading="lazy" />
+        <video class="quer" poster="images/yong-video2-poster.jpg" width="1280" height="720" aria-label="yongheng_campaign, video" muted loop playsinline preload="metadata">
           <source src="images/yong-video2.webm" type="video/webm" />
           <source src="images/yong-video2.mp4" type="video/mp4" />
         </video>
       </div>
     </section>
 
-    <!-- ===== Projekt 04 ===== -->
     <section class="project" id="p4">
       <div class="meta">
-        <span class="nr">04</span>
-        <h2>tootired_campagne</h2>
-        <p class="info">creative direction, styling, design</p>
+        <h2><span class="nr">04</span> tootired_campaign</h2>
+        <p>creative direction, styling, design</p>
       </div>
       <div class="bilder">
-        <img class="l" src="images/16.jpg" width="1600" height="1231" alt="" loading="lazy" />
-        <img class="m" src="images/09.jpg" width="1600" height="1280" alt="" loading="lazy" />
-        <img class="m" src="images/17.jpg" width="1600" height="1280" alt="" loading="lazy" />
-        <img class="l" src="images/10.jpg" width="1600" height="1200" alt="" loading="lazy" />
-        <img class="l" src="images/08.jpg" width="1600" height="1066" alt="" loading="lazy" />
+        <img class="quer" src="images/16.jpg" width="1600" height="1231" alt="black oversized t-shirt, white tights and a black bag on a bridge" loading="lazy" />
+        <img class="quer" src="images/09.jpg" width="1600" height="1280" alt="black t-shirt with a scribble print and white tights on dark ground" loading="lazy" />
+        <img class="quer" src="images/17.jpg" width="1600" height="1280" alt="white tights and white shoes next to a black bag with chains" loading="lazy" />
+        <img class="quer" src="images/10.jpg" width="1600" height="1200" alt="black leather bag with chains, keys, earphones and a tootired lettering" loading="lazy" />
+        <img class="quer" src="images/08.jpg" width="1600" height="1066" alt="dark yong longsleeve in low winter sun on a snowy street" loading="lazy" />
       </div>
     </section>
 
-    <!-- ===== Projekt 05 ===== -->
     <section class="project" id="p5">
       <div class="meta">
-        <span class="nr">05</span>
-        <h2>redstring_theory</h2>
-        <p class="info">creative direction, outfit design, styling</p>
+        <h2><span class="nr">05</span> redstring_theory</h2>
+        <p>creative direction, outfit design, styling</p>
       </div>
       <div class="bilder">
-        <video class="m" poster="images/uniform-video-poster.jpg" width="720" height="1280" autoplay muted loop playsinline preload="metadata">
+        <video poster="images/uniform-video-poster.jpg" width="720" height="1280" aria-label="redstring_theory, video" muted loop playsinline preload="metadata">
           <source src="images/uniform-video.webm" type="video/webm" />
           <source src="images/uniform-video.mp4" type="video/mp4" />
         </video>
-        <img class="m" src="images/19.jpg" width="1066" height="1600" alt="" loading="lazy" />
-        <img class="s" src="images/11.jpg" width="1143" height="1600" alt="" loading="lazy" />
-        <img class="m" src="images/18.jpg" width="1066" height="1600" alt="" loading="lazy" />
-        <img class="s" src="images/20.jpg" width="1143" height="1600" alt="" loading="lazy" />
+        <img src="images/19.jpg" width="1066" height="1600" alt="white shirt, black tie and black skirt on an escalator" loading="lazy" />
+        <img src="images/11.jpg" width="1143" height="1600" alt="black bag with red cords, held on an escalator" loading="lazy" />
+        <img src="images/18.jpg" width="1066" height="1600" alt="white shirt and black skirt from behind in front of an escalator" loading="lazy" />
+        <img src="images/20.jpg" width="1143" height="1600" alt="white shirt and trousers laid flat on a black background" loading="lazy" />
       </div>
     </section>
 
-    <!-- ===== Projekt 06 ===== -->
     <section class="project" id="p6">
       <div class="meta">
-        <span class="nr">06</span>
-        <h2>wrap_hoodie</h2>
-        <p class="info">creative direction, hoodie</p>
+        <h2><span class="nr">06</span> wrap_hoodie</h2>
+        <p>creative direction, hoodie</p>
       </div>
       <div class="bilder">
-        <img class="m" src="images/21.jpg" width="1199" height="1600" alt="" loading="lazy" />
-        <img class="m" src="images/12.jpg" width="1200" height="1600" alt="" loading="lazy" />
+        <img src="images/21.jpg" width="1199" height="1600" alt="black wrap hoodie worn with patterned heels" loading="lazy" />
+        <img src="images/12.jpg" width="1200" height="1600" alt="black wrap hoodie laid flat on a light surface" loading="lazy" />
       </div>
     </section>
 
-    <!-- ===== Projekt 07 ===== -->
     <section class="project" id="p7">
       <div class="meta">
-        <span class="nr">07</span>
-        <h2>marketing_campagne</h2>
-        <p class="info">creative direction, details, editing</p>
+        <h2><span class="nr">07</span> marketing_campaign</h2>
+        <p>creative direction, details, editing</p>
       </div>
       <div class="bilder">
-        <img class="l" src="images/07.jpg" width="1144" height="1600" alt="" loading="lazy" />
-        <img class="m" src="images/04.jpg" width="1481" height="1185" alt="" loading="lazy" />
-        <img class="m" src="images/06.jpg" width="1234" height="1600" alt="" loading="lazy" />
+        <img src="images/07.jpg" width="1144" height="1600" alt="close-up of an eye with tootired written on the skin below it" loading="lazy" />
+        <img class="quer" src="images/04.jpg" width="1481" height="1185" alt="person in a grey hoodie bending over a bowl of noodles" loading="lazy" />
+        <img src="images/06.jpg" width="1234" height="1600" alt="dark tootired longsleeve with a flower print, seen from the side" loading="lazy" />
       </div>
     </section>
 
     <!-- ===== Letzte Seite: Zitat ===== -->
     <section class="zitat-seite">
-      <p class="zitat">did you really try it,<br />if you are not <span class="markiert">tootired?</span></p>
+      <p class="zitat">did you really try it<br />if you’re not <span class="markiert">tootired?</span></p>
     </section>
   </main>
 
@@ -571,148 +261,88 @@
   </footer>
 
   <div class="lightbox" id="lightbox"><img alt="" /></div>
+  <div class="leiste" id="leiste"></div>
+  <button class="naechstes" id="naechstes" type="button"></button>
 
-  <!-- Vorschau-Leiste (wird per Script aus den Bildern gebaut) -->
-  <div class="leiste" id="leiste"><div class="leiste-innen"></div></div>
-
-  <!-- Nächstes Projekt (wird per Script befüllt) -->
-  <button class="naechstes" id="naechstes" type="button">
-    <span class="name"></span>
-  </button>
-
-  <!-- Projektliste links (wird per Script gefüllt) -->
-  <ul class="projektliste" id="projektliste"></ul>
-
+  <script src="tt.js"></script>
   <script>
-    // Bilder werden scharf, sobald sie ins Bild scrollen
-    const io = new IntersectionObserver(eintraege => {
-      eintraege.forEach(e => {
-        if (e.isIntersecting) { e.target.classList.add("sichtbar"); io.unobserve(e.target); }
-      });
-    }, { threshold: 0.25 });
-    document.querySelectorAll(".bilder img").forEach(img => io.observe(img));
+    const medien = [...document.querySelectorAll(".bilder > *")];
+    const projekte = [...document.querySelectorAll(".project")];
+    const hin = (el, sanft = true) => el.scrollIntoView({ behavior: sanft ? "smooth" : "instant", block: "center" });
+    const erstes = proj => proj.querySelector(".bilder > *");
+    const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Bilder werden scharf, sobald sie ins Bild scrollen; das Zitat blendet am Ende ein
+    const io = new IntersectionObserver(e => e.forEach(x => {
+      if (x.isIntersecting) { x.target.classList.add("sichtbar"); io.unobserve(x.target); }
+    }), { threshold: .25 });
+    document.querySelectorAll(".bilder img, .zitat").forEach(el => io.observe(el));
 
     // Klick: Bild groß anzeigen. Nochmal klicken oder Esc: schließen
-    const lb = document.getElementById("lightbox");
-    const lbImg = lb.querySelector("img");
+    const lb = document.getElementById("lightbox"), lbImg = lb.querySelector("img");
     document.querySelectorAll(".bilder img").forEach(img => img.addEventListener("click", () => {
-      lbImg.src = img.src; lb.classList.add("offen");
+      lbImg.src = img.src; lbImg.alt = img.alt; lb.classList.add("offen");
     }));
     lb.addEventListener("click", () => lb.classList.remove("offen"));
     document.addEventListener("keydown", e => { if (e.key === "Escape") lb.classList.remove("offen"); });
 
-    // Zitat blendet ein, wenn man unten ankommt
-    new IntersectionObserver(e => e.forEach(x => { if (x.isIntersecting) x.target.classList.add("sichtbar"); }), { threshold: .6 })
-      .observe(document.querySelector(".zitat"));
+    // Projektliste steht im Menü, am Handy zusätzlich auf der Startansicht
+    const liste = document.querySelector(".liste");
+    document.querySelector(".start").prepend(liste.cloneNode(true));
+    document.querySelectorAll(".liste a").forEach(a => a.addEventListener("click", e => {
+      e.preventDefault(); history.replaceState(null, "", a.hash); hin(erstes(document.querySelector(a.hash)), !ruhig);
+    }));
 
-    // Querformat erkennen
-    document.querySelectorAll(".bilder > img, .bilder > video").forEach(el => {
-      if (+el.getAttribute("width") > +el.getAttribute("height")) el.classList.add("quer");
-    });
-
-    // Vorschau-Leiste: kleine Bilder unten, aktives Bild hervorgehoben, Klick springt hin
+    // Vorschau-Leiste aus den Bildern bauen
     const leiste = document.getElementById("leiste");
-    const innen = leiste.querySelector(".leiste-innen");
-    const medien = [];
-    document.querySelectorAll(".project").forEach((proj, pi) => {
-      if (pi > 0) innen.insertAdjacentHTML("beforeend", '<span class="trenner"></span>');
-      proj.querySelectorAll(".bilder > img, .bilder > video").forEach(el => {
-        const knopf = document.createElement("button");
-        const vorschau = document.createElement("img");
-        vorschau.src = el.tagName === "VIDEO" ? el.getAttribute("poster") : el.getAttribute("src");
-        vorschau.alt = ""; vorschau.loading = "lazy";
-        knopf.appendChild(vorschau);
-        knopf.title = proj.querySelector("h2").textContent;
-        knopf.addEventListener("click", () => el.scrollIntoView({ behavior: "smooth", block: "center" }));
-        innen.appendChild(knopf);
-        medien.push({ el, knopf });
-      });
+    const knoepfe = medien.map((el, i) => {
+      const b = document.createElement("button"), v = new Image();
+      v.src = (el.poster || el.getAttribute("src")).replace(/.*images\//, "images/s/"); v.alt = "";
+      b.type = "button"; b.ariaLabel = "picture " + (i + 1); b.append(v);
+      b.addEventListener("click", () => hin(el, !ruhig));
+      leiste.append(b);
+      return b;
     });
-    let aktivIdx = -1;
-    function aktivSetzen() {
-      const mitte = innerHeight / 2;
-      let best = -1, bestD = Infinity;
-      medien.forEach((m, i) => {
-        const r = m.el.getBoundingClientRect();
-        const d = Math.abs(r.top + r.height / 2 - mitte);
-        if (d < bestD) { bestD = d; best = i; }
-      });
-      const sichtbar = bestD < innerHeight * 0.4;
-      leiste.classList.toggle("zeigen", sichtbar);
-      if (best !== aktivIdx) {
-        if (aktivIdx >= 0) medien[aktivIdx].knopf.classList.remove("aktiv");
-        aktivIdx = best;
-        const k = medien[best].knopf;
-        k.classList.add("aktiv");
-        // das letzte, das aktuelle Bild und die nächsten zwei zeigen
-        medien.forEach((m, i) => m.knopf.classList.toggle("versteckt", i < best - 1 || i > best + 2));
-      }
-    }
-    // Projektliste links aufbauen
-    const liste = document.getElementById("projektliste");
-    const listeEintraege = [...document.querySelectorAll(".project")].map(proj => {
-      const li = document.createElement("li");
-      const b = document.createElement("button");
-      b.type = "button";
-      b.innerHTML = `<span class="nr">${proj.querySelector(".nr").textContent}</span><span>${proj.querySelector("h2").textContent}</span>`;
-      const info = document.createElement("span");
-      info.className = "info";
-      info.textContent = proj.querySelector(".info") ? proj.querySelector(".info").textContent : "";
-      b.addEventListener("click", () => proj.querySelector(".bilder > img, .bilder > video").scrollIntoView({ behavior: "smooth", block: "center" }));
-      li.append(b, info); liste.appendChild(li);
-      return { proj, li };
-    });
-    function listeSetzen() {
-      const el = aktivIdx >= 0 ? medien[aktivIdx].el : null;
-      const sichtbar = leiste.classList.contains("zeigen");
-      liste.classList.toggle("zeigen", sichtbar);
-      listeEintraege.forEach(e => e.li.classList.toggle("aktiv", !!el && e.proj.contains(el)));
-    }
 
-    // Nächstes Projekt anzeigen
-    const projekte = [...document.querySelectorAll(".project")];
     const naechstes = document.getElementById("naechstes");
-    let naechstesZiel = null;
-    function naechstesSetzen() {
-      // welches Projekt ist gerade zu sehen? (-1 = Startansicht)
-      let aktuell = -1;
-      projekte.forEach((p, i) => { if (p.getBoundingClientRect().top < innerHeight / 2) aktuell = i; });
-      const ziel = projekte[aktuell + 1];
-      if (!ziel) { naechstes.classList.remove("zeigen"); naechstesZiel = null; return; }
-      if (ziel !== naechstesZiel) {
-        naechstesZiel = ziel;
-        naechstes.querySelector(".name").textContent = ziel.querySelector(".nr").textContent + " " + ziel.querySelector("h2").textContent;
-      }
-      naechstes.classList.add("zeigen");
-    }
-    naechstes.addEventListener("click", () => {
-      if (!naechstesZiel) return;
-      naechstesZiel.querySelector(".bilder > img, .bilder > video").scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-    naechstesSetzen();
-    setTimeout(listeSetzen, 50);
+    let ziel = null;
+    naechstes.addEventListener("click", () => hin(erstes(ziel), !ruhig));
 
-    // alle Scroll-Updates gebündelt, höchstens einmal pro Bild (verhindert Ruckeln in Safari)
-    let scrollGeplant = false;
-    addEventListener("scroll", () => {
-      if (scrollGeplant) return;
-      scrollGeplant = true;
-      requestAnimationFrame(() => { scrollGeplant = false; aktivSetzen(); naechstesSetzen(); listeSetzen(); videosSteuern(); });
-    }, { passive: true });
-    // Videos nur abspielen, wenn sie zu sehen sind (4 gleichzeitig laufende Videos bremsen stark)
-    const videos = [...document.querySelectorAll(".bilder video")];
-    videos.forEach(v => { v.removeAttribute("autoplay"); v.pause(); });
-    function videosSteuern() {
-      videos.forEach(v => {
-        const r = v.getBoundingClientRect();
-        const sichtbar = r.bottom > 0 && r.top < innerHeight;
-        if (sichtbar && v.paused) v.play().catch(() => {});
+    // Stand nach jedem Scrollen: welches Bild ist in der Mitte?
+    function stand() {
+      const mitte = innerHeight / 2;
+      const abstand = medien.map(el => { const r = el.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - mitte); });
+      const best = abstand.indexOf(Math.min(...abstand)), nah = abstand[best] < innerHeight * .4;
+      leiste.classList.toggle("zeigen", nah);
+      knoepfe.forEach((b, i) => {
+        b.classList.toggle("aktiv", i === best);
+        b.classList.toggle("versteckt", i < best - 1 || i > best + 2);   // das letzte, das aktuelle, die nächsten zwei
+      });
+      const p = nah ? projekte.findIndex(x => x.contains(medien[best])) : -1;
+      [...liste.children].forEach((li, i) => li.classList.toggle("aktiv", i === p));
+      ziel = p >= 0 ? projekte[p + 1] : null;
+      naechstes.classList.toggle("zeigen", !!ziel);
+      if (ziel) naechstes.textContent = ziel.querySelector("h2").textContent + " →";
+      // Videos laufen nur, wenn sie zu sehen sind
+      document.querySelectorAll(".bilder video").forEach(v => {
+        const r = v.getBoundingClientRect(), sichtbar = r.bottom > 0 && r.top < innerHeight;
+        if (ruhig) v.controls = true;
+        else if (sichtbar && v.paused) v.play().catch(() => {});
         else if (!sichtbar && !v.paused) v.pause();
       });
     }
-    videosSteuern();
-    addEventListener("resize", aktivSetzen);
-    aktivSetzen();
+    let geplant = false;
+    addEventListener("scroll", () => {
+      if (geplant) return;
+      geplant = true;
+      requestAnimationFrame(() => { geplant = false; stand(); });
+    }, { passive: true });
+    addEventListener("resize", stand);
+
+    // Link direkt zu einem Projekt (projects.html#p3)
+    const start = location.hash && document.querySelector(location.hash + ".project");
+    if (start) hin(erstes(start), false);
+    stand();
   </script>
 </body>
 </html>
