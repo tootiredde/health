@@ -39,6 +39,11 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 1px s
 .lang { grid-area: 1 / 1; visibility: hidden; opacity: 0; filter: blur(4px); transition: opacity 1s ease, filter 1s ease, visibility 0s linear 1s; }
 .lang.aktiv { visibility: visible; opacity: 1; filter: none; transition: opacity 1s ease, filter 1s ease, visibility 0s; }
 
+/* ===== Bild: unten fertig verschwommen (images/b, mit 25 % weichem Rand), darüber scharf =====
+   Es wird nur Deckkraft animiert, nie die Unschärfe selbst: das ruckelt auf dem iPhone. */
+.weich { position: absolute; left: -25%; top: -25%; width: 150%; height: 150%; }
+.scharf { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .9s ease; }
+
 /* ===== Großansicht ===== */
 .lightbox {
   position: fixed; inset: 0; z-index: 50; padding: 54px var(--gut) 24px;
@@ -66,11 +71,16 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 1px s
   .menu-offen { overflow: hidden; }
   .menu-offen .top::before { display: none; }
 }
+@media (hover: none) {   /* Handy: Texte blenden ohne Unschärfe ein */
+  @keyframes einblenden { from { opacity: 0; transform: translateY(12px); } }
+  .lang { filter: none; transition: opacity .6s ease, visibility 0s linear .6s; }
+  .lang.aktiv { transition: opacity .6s ease .3s; }
+}
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   ::view-transition-old(root) { animation: weg .35s ease both; }
   ::view-transition-new(root) { animation: da .55s ease both; }
-  @keyframes weg { to { opacity: 0; filter: blur(8px); } }
+  @keyframes weg { to { opacity: 0; } }
   @keyframes da { from { opacity: 0; } }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

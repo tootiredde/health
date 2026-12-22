@@ -30,21 +30,15 @@
     .start .liste { display: none; }
 
     /* ===== Ein Bild pro Bildschirm: jedes Scrollen zeigt das nächste ===== */
-    .bilder { display: flex; flex-direction: column; align-items: center; }
-    .bilder > * {
-      flex: none; display: block; width: auto; object-fit: contain;
+    .slot {
+      height: 100vh; display: grid; place-items: center; content-visibility: auto;
       scroll-snap-align: center; scroll-snap-stop: always;
     }
-    .bilder > video { height: calc(100vh - 290px); margin: 145px 0; max-width: calc(100% - 520px); }
-    .bilder > video.quer { max-width: min(680px, calc(100% - 520px)); }
-    /* Unsichtbarer Rand IM Bild: die Unschärfe läuft dort weich aus, statt an der Bildkante hart abzuschneiden */
-    .bilder > img {
-      padding: 40px; height: calc(100vh - 210px); margin: 105px 0; max-width: calc(100% - 440px);
-      cursor: zoom-in; filter: blur(14px); opacity: .6; transform: translateZ(0);
-      transition: filter 1.2s ease, opacity 1.2s ease;
-    }
-    .bilder > img.quer { max-width: min(760px, calc(100% - 440px)); }
-    .bilder > img.sichtbar { filter: none; opacity: 1; }
+    .slot > * { position: relative; display: block; aspect-ratio: var(--r); width: min(680px, 100% - 520px, (100vh - 290px) * var(--r)); }
+    .bild { cursor: zoom-in; }
+    .bild .weich { transition: opacity .9s ease .4s; }
+    .sichtbar .weich { opacity: 0; }
+    .sichtbar .scharf { opacity: 1; }
     @media (min-width: 1001px) { .meta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 
     /* ===== Vorschau-Leiste: nur das aktuelle Bild ist scharf ===== */
@@ -55,21 +49,16 @@
     }
     .leiste.zeigen { visibility: visible; opacity: 1; transition: opacity .4s ease; }
     .leiste button {
-      flex: none; width: 42px; height: 58px; margin: 2px 0; opacity: .45;
+      position: relative; flex: none; width: 42px; height: 58px; margin: 2px 0; opacity: .5;
       transition: width .45s ease, height .45s ease, margin .6s cubic-bezier(.22,.61,.36,1), opacity .6s ease;
     }
     .leiste button:hover { opacity: .9; }
     .leiste button.aktiv { width: 68px; height: 92px; margin: 5px 0; opacity: 1; }
     .leiste button.versteckt { height: 0; margin: 0; opacity: 0; visibility: hidden; }
-    .leiste img {
-      width: 100%; height: 100%; object-fit: cover; display: block; filter: blur(4px); transition: filter .6s ease;
-      -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent), linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
-      -webkit-mask-composite: source-in;
-      mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent), linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
-      mask-composite: intersect;
-    }
-    .leiste button:hover img { filter: blur(1px); }
-    .leiste button.aktiv img { filter: none; -webkit-mask-image: none; mask-image: none; }
+    .leiste .weich { transition: opacity .4s ease; }
+    .leiste .scharf { transition-duration: .4s; }
+    .leiste .aktiv .weich { opacity: 0; }
+    .leiste .aktiv .scharf { opacity: 1; }
 
     .naechstes { display: none; }
 
@@ -80,6 +69,7 @@
       opacity: 0; filter: blur(6px); transform: translateY(12px);
       transition: opacity 2s ease-out, filter 2s ease-out, transform 2s ease-out;
     }
+    @media (hover: none) { .zitat { filter: none; } }
     .zitat.sichtbar { opacity: 1; filter: none; transform: none; }
     /* "tootired?" wird nach dem Einblenden wie mit der Maus markiert */
     .markiert { padding: 0 1px; background: linear-gradient(#dcdcdc, #dcdcdc) left center / 0 100% no-repeat; transition: background-size .9s cubic-bezier(.65,0,.35,1) 2.2s; }
@@ -100,16 +90,15 @@
       .meta h2 .nr { margin-right: 8px; }
       .meta p { color: var(--mute); padding-left: 26px; }
 
-      .bilder > video { height: calc(100vh - 250px); margin: 125px 0; max-width: 76%; }
-      .bilder > video.quer { max-width: 88%; }
-      .bilder > img { padding: 28px; height: calc(100vh - 194px); margin: 97px 0; max-width: calc(76% + 56px); filter: blur(12px); }
-      .bilder > img.quer { max-width: calc(88% + 56px); }
+      .slot > * { width: min(76%, (100vh - 250px) * var(--r)); }
+      .slot > .quer { width: min(88%, (100vh - 250px) * var(--r)); }
 
       /* Leiste unten, waagerecht */
       .leiste { left: 0; right: 0; top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); translate: none; flex-direction: row; justify-content: center; align-items: center; pointer-events: none; }
       .leiste button { width: 24px; height: 36px; margin: 0 2px; pointer-events: auto; }
       .leiste button.aktiv { width: 40px; height: 54px; margin: 0 4px; }
       .leiste button.versteckt { width: 0; height: 36px; margin: 0; }
+      @media (hover: none) { .leiste button { transition: opacity .4s; } }   /* Größe ohne Übergang, das bremst beim Wischen */
 
       /* Sprung zum nächsten Projekt */
       .naechstes { display: block; position: fixed; left: var(--gut); bottom: calc(72px + env(safe-area-inset-bottom, 0px)); z-index: 12; padding: 8px 0; visibility: hidden; opacity: 0; transition: opacity .5s; }
@@ -153,13 +142,34 @@
         <p>creative direction, t-shirt</p>
       </div>
       <div class="bilder">
-        <img src="images/22.jpg" width="1200" height="1600" alt="black t-shirt with a blue print, portrait against a white wall" loading="lazy" />
-        <img src="images/25.jpg" width="1118" height="1600" alt="black t-shirt with a blue print and white knee socks on white sheets" loading="lazy" />
-        <img src="images/13.jpg" width="1199" height="1600" alt="black t-shirt with a blue print on the back, lying on white sheets" loading="lazy" />
-        <img src="images/26.jpg" width="1206" height="1600" alt="black t-shirt with a blue print, lying upside down between hair clips" loading="lazy" />
-        <img src="images/27.jpg" width="1143" height="1600" alt="black t-shirt, lying with outstretched arms on white sheets" loading="lazy" />
-        <img class="quer" src="images/23.jpg" width="1600" height="1200" alt="black t-shirt with a blue print, holding a handheld console" loading="lazy" />
-        <img class="quer" src="images/01.jpg" width="1600" height="1100" alt="black t-shirt with blue print from behind, hair clips and a handheld console on a white bed" loading="lazy" />
+        <div class="slot"><div class="bild" style="--r:0.7500">
+          <img class="weich" src="images/b/22.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/22.jpg" srcset="images/s/22.jpg 750w, images/22.jpg 1200w" sizes="(max-width: 1000px) 76vw, 600px" alt="black t-shirt with a blue print, portrait against a white wall" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild" style="--r:0.6987">
+          <img class="weich" src="images/b/25.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/25.jpg" srcset="images/s/25.jpg 699w, images/25.jpg 1118w" sizes="(max-width: 1000px) 76vw, 600px" alt="black t-shirt with a blue print and white knee socks on white sheets" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild" style="--r:0.7494">
+          <img class="weich" src="images/b/13.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/13.jpg" srcset="images/s/13.jpg 749w, images/13.jpg 1199w" sizes="(max-width: 1000px) 76vw, 600px" alt="black t-shirt with a blue print on the back, lying on white sheets" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild" style="--r:0.7538">
+          <img class="weich" src="images/b/26.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/26.jpg" srcset="images/s/26.jpg 754w, images/26.jpg 1206w" sizes="(max-width: 1000px) 76vw, 600px" alt="black t-shirt with a blue print, lying upside down between hair clips" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild" style="--r:0.7144">
+          <img class="weich" src="images/b/27.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/27.jpg" srcset="images/s/27.jpg 714w, images/27.jpg 1143w" sizes="(max-width: 1000px) 76vw, 600px" alt="black t-shirt, lying with outstretched arms on white sheets" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild quer" style="--r:1.3333">
+          <img class="weich" src="images/b/23.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/23.jpg" srcset="images/s/23.jpg 1000w, images/23.jpg 1600w" sizes="(max-width: 1000px) 88vw, 680px" alt="black t-shirt with a blue print, holding a handheld console" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild quer" style="--r:1.4545">
+          <img class="weich" src="images/b/01.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/01.jpg" srcset="images/s/01.jpg 1000w, images/01.jpg 1600w" sizes="(max-width: 1000px) 88vw, 680px" alt="black t-shirt with blue print from behind, hair clips and a handheld console on a white bed" loading="lazy" decoding="async" />
+        </div></div>
       </div>
     </section>
 
@@ -169,9 +179,18 @@
         <p>creative direction, t-shirt</p>
       </div>
       <div class="bilder">
-        <img class="quer" src="images/05.jpg" width="1600" height="1066" alt="three poses in a black tootired t-shirt, styled like a stock photo" loading="lazy" />
-        <img src="images/14.jpg" width="1280" height="1600" alt="black tootired t-shirt with white earphones, hair in motion" loading="lazy" />
-        <img src="images/15.jpg" width="1280" height="1600" alt="black tootired t-shirt with grey shorts, arms raised" loading="lazy" />
+        <div class="slot"><div class="bild quer" style="--r:1.5009">
+          <img class="weich" src="images/b/05.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/05.jpg" srcset="images/s/05.jpg 1000w, images/05.jpg 1600w" sizes="(max-width: 1000px) 88vw, 680px" alt="three poses in a black tootired t-shirt, styled like a stock photo" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild" style="--r:0.8000">
+          <img class="weich" src="images/b/14.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/14.jpg" srcset="images/s/14.jpg 800w, images/14.jpg 1280w" sizes="(max-width: 1000px) 76vw, 600px" alt="black tootired t-shirt with white earphones, hair in motion" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild" style="--r:0.8000">
+          <img class="weich" src="images/b/15.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/15.jpg" srcset="images/s/15.jpg 800w, images/15.jpg 1280w" sizes="(max-width: 1000px) 76vw, 600px" alt="black tootired t-shirt with grey shorts, arms raised" loading="lazy" decoding="async" />
+        </div></div>
       </div>
     </section>
 
@@ -181,17 +200,20 @@
         <p>creative direction, video editing</p>
       </div>
       <div class="bilder">
-        <video class="quer" poster="images/yong-video-poster.jpg" width="1280" height="720" aria-label="yongheng_campaign, video" muted loop playsinline preload="metadata">
-          <source src="images/yong-video.webm" type="video/webm" />
-          <source src="images/yong-video.mp4" type="video/mp4" />
-        </video>
-        <img class="quer" src="images/02.jpg" width="1600" height="1200" alt="dark longsleeve between office towers, seen from below" loading="lazy" />
-        <img class="quer" src="images/03.jpg" width="1600" height="1200" alt="dark yongheng longsleeve in front of a river and a skyline" loading="lazy" />
-        <img class="quer" src="images/24.jpg" width="1600" height="1200" alt="dark longsleeve and knitted hat with a safety pin in front of a skyline" loading="lazy" />
-        <video class="quer" poster="images/yong-video2-poster.jpg" width="1280" height="720" aria-label="yongheng_campaign, video" muted loop playsinline preload="metadata">
-          <source src="images/yong-video2.webm" type="video/webm" />
-          <source src="images/yong-video2.mp4" type="video/mp4" />
-        </video>
+        <div class="slot"><video class="quer" style="--r:1.7778" src="images/yong-video.mp4" poster="images/yong-video-poster.jpg" aria-label="yongheng_campaign, video" muted loop playsinline preload="metadata"></video></div>
+        <div class="slot"><div class="bild quer" style="--r:1.3333">
+          <img class="weich" src="images/b/02.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/02.jpg" srcset="images/s/02.jpg 1000w, images/02.jpg 1600w" sizes="(max-width: 1000px) 88vw, 680px" alt="dark longsleeve between office towers, seen from below" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild quer" style="--r:1.3333">
+          <img class="weich" src="images/b/03.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/03.jpg" srcset="images/s/03.jpg 1000w, images/03.jpg 1600w" sizes="(max-width: 1000px) 88vw, 680px" alt="dark yongheng longsleeve in front of a river and a skyline" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild quer" style="--r:1.3333">
+          <img class="weich" src="images/b/24.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/24.jpg" srcset="images/s/24.jpg 1000w, images/24.jpg 1600w" sizes="(max-width: 1000px) 88vw, 680px" alt="dark longsleeve and knitted hat with a safety pin in front of a skyline" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><video class="quer" style="--r:1.7778" src="images/yong-video2.mp4" poster="images/yong-video2-poster.jpg" aria-label="yongheng_campaign, video" muted loop playsinline preload="metadata"></video></div>
       </div>
     </section>
 
@@ -201,11 +223,26 @@
         <p>creative direction, styling, design</p>
       </div>
       <div class="bilder">
-        <img class="quer" src="images/16.jpg" width="1600" height="1231" alt="black oversized t-shirt, white tights and a black bag on a bridge" loading="lazy" />
-        <img class="quer" src="images/09.jpg" width="1600" height="1280" alt="black t-shirt with a scribble print and white tights on dark ground" loading="lazy" />
-        <img class="quer" src="images/17.jpg" width="1600" height="1280" alt="white tights and white shoes next to a black bag with chains" loading="lazy" />
-        <img class="quer" src="images/10.jpg" width="1600" height="1200" alt="black leather bag with chains, keys, earphones and a tootired lettering" loading="lazy" />
-        <img class="quer" src="images/08.jpg" width="1600" height="1066" alt="dark yong longsleeve in low winter sun on a snowy street" loading="lazy" />
+        <div class="slot"><div class="bild quer" style="--r:1.2998">
+          <img class="weich" src="images/b/16.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/16.jpg" srcset="images/s/16.jpg 1000w, images/16.jpg 1600w" sizes="(max-width: 1000px) 88vw, 680px" alt="black oversized t-shirt, white tights and a black bag on a bridge" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild quer" style="--r:1.2500">
+          <img class="weich" src="images/b/09.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/09.jpg" srcset="images/s/09.jpg 1000w, images/09.jpg 1600w" sizes="(max-width: 1000px) 88vw, 680px" alt="black t-shirt with a scribble print and white tights on dark ground" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild quer" style="--r:1.2500">
+          <img class="weich" src="images/b/17.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/17.jpg" srcset="images/s/17.jpg 1000w, images/17.jpg 1600w" sizes="(max-width: 1000px) 88vw, 680px" alt="white tights and white shoes next to a black bag with chains" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild quer" style="--r:1.3333">
+          <img class="weich" src="images/b/10.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/10.jpg" srcset="images/s/10.jpg 1000w, images/10.jpg 1600w" sizes="(max-width: 1000px) 88vw, 680px" alt="black leather bag with chains, keys, earphones and a tootired lettering" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild quer" style="--r:1.5009">
+          <img class="weich" src="images/b/08.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/08.jpg" srcset="images/s/08.jpg 1000w, images/08.jpg 1600w" sizes="(max-width: 1000px) 88vw, 680px" alt="dark yong longsleeve in low winter sun on a snowy street" loading="lazy" decoding="async" />
+        </div></div>
       </div>
     </section>
 
@@ -215,14 +252,23 @@
         <p>creative direction, outfit design, styling</p>
       </div>
       <div class="bilder">
-        <video poster="images/uniform-video-poster.jpg" width="720" height="1280" aria-label="redstring_theory, video" muted loop playsinline preload="metadata">
-          <source src="images/uniform-video.webm" type="video/webm" />
-          <source src="images/uniform-video.mp4" type="video/mp4" />
-        </video>
-        <img src="images/19.jpg" width="1066" height="1600" alt="white shirt, black tie and black skirt on an escalator" loading="lazy" />
-        <img src="images/11.jpg" width="1143" height="1600" alt="black bag with red cords, held on an escalator" loading="lazy" />
-        <img src="images/18.jpg" width="1066" height="1600" alt="white shirt and black skirt from behind in front of an escalator" loading="lazy" />
-        <img src="images/20.jpg" width="1143" height="1600" alt="white shirt and trousers laid flat on a black background" loading="lazy" />
+        <div class="slot"><video style="--r:0.5625" src="images/uniform-video.mp4" poster="images/uniform-video-poster.jpg" aria-label="redstring_theory, video" muted loop playsinline preload="metadata"></video></div>
+        <div class="slot"><div class="bild" style="--r:0.6663">
+          <img class="weich" src="images/b/19.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/19.jpg" srcset="images/s/19.jpg 666w, images/19.jpg 1066w" sizes="(max-width: 1000px) 76vw, 600px" alt="white shirt, black tie and black skirt on an escalator" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild" style="--r:0.7144">
+          <img class="weich" src="images/b/11.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/11.jpg" srcset="images/s/11.jpg 714w, images/11.jpg 1143w" sizes="(max-width: 1000px) 76vw, 600px" alt="black bag with red cords, held on an escalator" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild" style="--r:0.6663">
+          <img class="weich" src="images/b/18.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/18.jpg" srcset="images/s/18.jpg 666w, images/18.jpg 1066w" sizes="(max-width: 1000px) 76vw, 600px" alt="white shirt and black skirt from behind in front of an escalator" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild" style="--r:0.7144">
+          <img class="weich" src="images/b/20.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/20.jpg" srcset="images/s/20.jpg 714w, images/20.jpg 1143w" sizes="(max-width: 1000px) 76vw, 600px" alt="white shirt and trousers laid flat on a black background" loading="lazy" decoding="async" />
+        </div></div>
       </div>
     </section>
 
@@ -232,8 +278,14 @@
         <p>creative direction, hoodie</p>
       </div>
       <div class="bilder">
-        <img src="images/21.jpg" width="1199" height="1600" alt="black wrap hoodie worn with patterned heels" loading="lazy" />
-        <img src="images/12.jpg" width="1200" height="1600" alt="black wrap hoodie laid flat on a light surface" loading="lazy" />
+        <div class="slot"><div class="bild" style="--r:0.7494">
+          <img class="weich" src="images/b/21.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/21.jpg" srcset="images/s/21.jpg 749w, images/21.jpg 1199w" sizes="(max-width: 1000px) 76vw, 600px" alt="black wrap hoodie worn with patterned heels" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild" style="--r:0.7500">
+          <img class="weich" src="images/b/12.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/12.jpg" srcset="images/s/12.jpg 750w, images/12.jpg 1200w" sizes="(max-width: 1000px) 76vw, 600px" alt="black wrap hoodie laid flat on a light surface" loading="lazy" decoding="async" />
+        </div></div>
       </div>
     </section>
 
@@ -243,9 +295,18 @@
         <p>creative direction, details, editing</p>
       </div>
       <div class="bilder">
-        <img src="images/07.jpg" width="1144" height="1600" alt="close-up of an eye with tootired written on the skin below it" loading="lazy" />
-        <img class="quer" src="images/04.jpg" width="1481" height="1185" alt="person in a grey hoodie bending over a bowl of noodles" loading="lazy" />
-        <img src="images/06.jpg" width="1234" height="1600" alt="dark tootired longsleeve with a flower print, seen from the side" loading="lazy" />
+        <div class="slot"><div class="bild" style="--r:0.7150">
+          <img class="weich" src="images/b/07.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/07.jpg" srcset="images/s/07.jpg 715w, images/07.jpg 1144w" sizes="(max-width: 1000px) 76vw, 600px" alt="close-up of an eye with tootired written on the skin below it" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild quer" style="--r:1.2498">
+          <img class="weich" src="images/b/04.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/04.jpg" srcset="images/s/04.jpg 1000w, images/04.jpg 1481w" sizes="(max-width: 1000px) 88vw, 680px" alt="person in a grey hoodie bending over a bowl of noodles" loading="lazy" decoding="async" />
+        </div></div>
+        <div class="slot"><div class="bild" style="--r:0.7712">
+          <img class="weich" src="images/b/06.webp" alt="" loading="lazy" />
+          <img class="scharf" src="images/06.jpg" srcset="images/s/06.jpg 771w, images/06.jpg 1234w" sizes="(max-width: 1000px) 76vw, 600px" alt="dark tootired longsleeve with a flower print, seen from the side" loading="lazy" decoding="async" />
+        </div></div>
       </div>
     </section>
 
@@ -266,21 +327,25 @@
 
   <script src="tt.js"></script>
   <script>
-    const medien = [...document.querySelectorAll(".bilder > *")];
+    const slots = [...document.querySelectorAll(".slot")];
     const projekte = [...document.querySelectorAll(".project")];
     const hin = (el, sanft = true) => el.scrollIntoView({ behavior: sanft ? "smooth" : "instant", block: "center" });
-    const erstes = proj => proj.querySelector(".bilder > *");
+    const erstes = proj => proj.querySelector(".slot");
     const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Bilder werden scharf, sobald sie ins Bild scrollen; das Zitat blendet am Ende ein
+    // Bilder werden scharf, sobald sie zu sehen und geladen sind; das Zitat blendet am Ende ein
     const io = new IntersectionObserver(e => e.forEach(x => {
-      if (x.isIntersecting) { x.target.classList.add("sichtbar"); io.unobserve(x.target); }
+      if (!x.isIntersecting) return;
+      io.unobserve(x.target);
+      const img = x.target.querySelector(".scharf"), an = () => x.target.classList.add("sichtbar");
+      if (!img || img.complete) an(); else img.addEventListener("load", an);
     }), { threshold: .25 });
-    document.querySelectorAll(".bilder img, .zitat").forEach(el => io.observe(el));
+    document.querySelectorAll(".bild, .zitat").forEach(el => io.observe(el));
 
     // Klick: Bild groß anzeigen. Nochmal klicken oder Esc: schließen
     const lb = document.getElementById("lightbox"), lbImg = lb.querySelector("img");
-    document.querySelectorAll(".bilder img").forEach(img => img.addEventListener("click", () => {
+    document.querySelectorAll(".bild").forEach(b => b.addEventListener("click", () => {
+      const img = b.querySelector(".scharf");
       lbImg.src = img.src; lbImg.alt = img.alt; lb.classList.add("offen");
     }));
     lb.addEventListener("click", () => lb.classList.remove("offen"));
@@ -295,11 +360,12 @@
 
     // Vorschau-Leiste aus den Bildern bauen
     const leiste = document.getElementById("leiste");
-    const knoepfe = medien.map((el, i) => {
-      const b = document.createElement("button"), v = new Image();
-      v.src = (el.poster || el.getAttribute("src")).replace(/.*images\//, "images/s/"); v.alt = "";
-      b.type = "button"; b.ariaLabel = "picture " + (i + 1); b.append(v);
-      b.addEventListener("click", () => hin(el, !ruhig));
+    const knoepfe = slots.map((slot, i) => {
+      const b = document.createElement("button"), el = slot.firstElementChild;
+      const n = (el.poster || el.querySelector(".scharf").getAttribute("src")).match(/([\w-]+)\.jpg$/)[1];
+      b.type = "button"; b.setAttribute("aria-label", "picture " + (i + 1));
+      b.innerHTML = `<img class="weich" src="images/b/${n}.webp" alt="" /><img class="scharf" src="images/m/${n}.jpg" alt="" />`;
+      b.addEventListener("click", () => hin(slot, !ruhig));
       leiste.append(b);
       return b;
     });
@@ -308,27 +374,31 @@
     let ziel = null;
     naechstes.addEventListener("click", () => hin(erstes(ziel), !ruhig));
 
-    // Stand nach jedem Scrollen: welches Bild ist in der Mitte?
+    // Stand nach jedem Scrollen: welches Bild ist in der Mitte? Geändert wird nur etwas beim Wechsel.
+    const videos = [...document.querySelectorAll("video")];
+    let letzter;
     function stand() {
       const mitte = innerHeight / 2;
-      const abstand = medien.map(el => { const r = el.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - mitte); });
-      const best = abstand.indexOf(Math.min(...abstand)), nah = abstand[best] < innerHeight * .4;
+      const abstand = slots.map(el => { const r = el.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - mitte); });
+      const best = abstand.indexOf(Math.min(...abstand));
+      const nah = abstand[best] < innerHeight * .4;
+      if (letzter === best + "" + nah) return;
+      letzter = best + "" + nah;
       leiste.classList.toggle("zeigen", nah);
       knoepfe.forEach((b, i) => {
         b.classList.toggle("aktiv", i === best);
         b.classList.toggle("versteckt", i < best - 1 || i > best + 2);   // das letzte, das aktuelle, die nächsten zwei
       });
-      const p = nah ? projekte.findIndex(x => x.contains(medien[best])) : -1;
+      const p = nah ? projekte.findIndex(x => x.contains(slots[best])) : -1;
       [...liste.children].forEach((li, i) => li.classList.toggle("aktiv", i === p));
       ziel = p >= 0 ? projekte[p + 1] : null;
       naechstes.classList.toggle("zeigen", !!ziel);
       if (ziel) naechstes.textContent = ziel.querySelector("h2").textContent + " →";
-      // Videos laufen nur, wenn sie zu sehen sind
-      document.querySelectorAll(".bilder video").forEach(v => {
-        const r = v.getBoundingClientRect(), sichtbar = r.bottom > 0 && r.top < innerHeight;
+      // nur das Video in der Mitte läuft
+      videos.forEach(v => {
         if (ruhig) v.controls = true;
-        else if (sichtbar && v.paused) v.play().catch(() => {});
-        else if (!sichtbar && !v.paused) v.pause();
+        else if (nah && slots[best].contains(v)) v.play().catch(() => {});
+        else v.pause();
       });
     }
     let geplant = false;

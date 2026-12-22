@@ -14,9 +14,7 @@
   <style>
     .top::before {
       height: 130px;
-      background: linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,0));
-      -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-      -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent);
+      background: linear-gradient(rgba(255,255,255,.9) 20%, rgba(255,255,255,0));
     }
     @media (min-width: 1001px) {   /* weicher Schleier hinter dem Menü, wenn beim Zoomen Bilder darunter liegen */
       .side::before {
@@ -32,41 +30,42 @@
     .world { position: relative; width: 100vw; height: 100vh; height: 100svh; transform-origin: 0 0; }
     .logo {
       position: absolute; left: 50%; top: 50%; translate: -50% -50%;
-      width: max(216px, 18vw); height: auto;
+      width: max(216px, 18vw); height: auto; will-change: transform;
       pointer-events: none;   /* Taps gehen durch das Logo zu den Bildern */
     }
-    .logo.ein { animation-duration: 2.5s; }
+    .logo.ein { animation-duration: 2s; }
 
-    /* Bilder: erscheinen erst, wenn rausgezoomt wird */
-    .images { position: absolute; inset: 0; opacity: 0; transition: opacity 2s ease-out; }
-    .images.zeigen { opacity: 1; }
-    .item {
-      position: absolute; display: block; object-fit: cover;
-      filter: blur(18px);
-      cursor: zoom-in;
-      backface-visibility: hidden;   /* eigene Ebene: weniger Flackern auf iPhone */
-      transition: transform .5s ease, opacity .4s ease;
+    /* Weg zu den Projekten: direkt unter dem Logo, erscheint nach dem Rauszoomen */
+    .weiter {
+      position: absolute; left: 50%; top: calc(50% + max(18px, 1.4vw)); translate: -50% 0; padding: 12px 20px; white-space: nowrap;
+      font-size: 13px; opacity: 0; visibility: hidden; transition: opacity 1.2s ease 1.6s, visibility 0s linear 1.6s;
     }
-    /* scharfe Kopie über dem unscharfen Bild, wird nur per Deckkraft eingeblendet
-       (Unschärfe ständig neu zu berechnen lässt iPhones flackern) */
-    .item-scharf { position: absolute; display: block; object-fit: cover; pointer-events: none; opacity: 0; will-change: opacity; z-index: 1; }
-    .item.aktiv + .item-scharf { z-index: 7; }
+    .weiter span { text-decoration: underline; text-underline-offset: 4px; }
+    .weiter i { display: inline-block; font-style: normal; animation: weiter 2.4s ease-in-out infinite; }
+    @keyframes weiter { 50% { transform: translateX(5px); } }
+    .zeigen .weiter { opacity: 1; visibility: visible; }
 
-    /* Kamerafahrt zum angeklickten Bild */
+    /* Bilder: erscheinen nacheinander, sobald rausgezoomt wird */
+    .item { position: absolute; display: block; cursor: zoom-in; }
+    .item .weich { opacity: 0; transition: opacity 1.6s ease-out calc(var(--i) * 60ms); }
+    .zeigen .weich { opacity: 1; }
+    .item .scharf { will-change: opacity; transition: opacity 1.6s ease; }
+    .maus .scharf { transition-duration: .4s; }
+
+    /* Kamerafahrt zum Bild unter der Maus */
     .world.fahrt { transition: transform .9s cubic-bezier(.65,0,.35,1); }
-    .item.aktiv { opacity: 1 !important; transform: none !important; cursor: zoom-out; z-index: 6; }
+    .item.aktiv { z-index: 6; }
 
     /* ===== Text unten links ===== */
     .intro { position: fixed; left: var(--gut); bottom: 24px; z-index: 10; max-width: 300px; }
     .intro p + p { margin-top: 10px; }
     .intro .lang { align-self: end; }   /* kürzere Sprachen bleiben unten bündig */
     .intro::before {   /* weicher Schleier dahinter, damit der Text lesbar bleibt */
-      content: ""; position: absolute; left: calc(-1 * var(--gut)); bottom: -24px; width: 100vw; height: 230px; z-index: -1; pointer-events: none;
-      background: linear-gradient(to top, rgba(255,255,255,.8), rgba(255,255,255,0));
-      -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-      -webkit-mask-image: linear-gradient(to top, #000 35%, transparent); mask-image: linear-gradient(to top, #000 35%, transparent);
+      content: ""; position: absolute; left: calc(-1 * var(--gut)); bottom: -24px; width: 460px; height: 230px; z-index: -1; pointer-events: none;
+      background: linear-gradient(to right, rgba(255,255,255,.95) 60%, rgba(255,255,255,0));
+      -webkit-mask-image: linear-gradient(to top, #000 45%, transparent); mask-image: linear-gradient(to top, #000 45%, transparent);
     }
-    @media (max-width: 600px) { .intro { right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); max-width: none; } }
+    @media (max-width: 600px) { .intro { right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); max-width: none; } .intro::before { width: 100vw; background: rgba(255,255,255,.95); } .weiter { font-size: 15px; } }
   </style>
 </head>
 <body data-wechsel>
@@ -88,7 +87,7 @@
   </nav>
 
   <!-- Text unten links -->
-  <div class="intro sprachen ein" style="--d:1.8s">
+  <div class="intro sprachen ein" style="--d:1.2s">
     <div class="lang" lang="en">
       <p>to create is to exist forever.</p>
       <p>This is a glimpse into my design work from 2024 to 2026. Every project here holds a piece of who I am. Take your time, explore the tabs, and get to know the person behind the work.</p>
@@ -106,34 +105,35 @@
   <div class="stage">
     <div class="sticky">
       <div class="world" id="world">
-        <!-- Bilder: Position mit left/top, Größe mit width (alles in % der Fläche), data-m = Handy, data-p = Projekt -->
-        <div class="images">
-        <img class="item" src="images/s/07.jpg" data-p="7" data-m="50.7,17.8,25.0" alt="marketing_campaign" style="left:-0.1%;top:35.4%;width:12.1%;aspect-ratio:0.7150;object-position:50% 50%" />
-        <img class="item" data-fokus src="images/s/09.jpg" data-p="4" data-m="65.1,8.8,19.4" alt="tootired_campaign" style="left:19.2%;top:50.5%;width:14.8%;aspect-ratio:1.2500;object-position:50% 50%" />
-        <img class="item" src="images/s/08.jpg" data-p="4" data-m="-4.4,61.6,27.0" alt="tootired_campaign" style="left:19.3%;top:28.9%;width:13.4%;aspect-ratio:1.5009;object-position:50% 50%" />
-        <img class="item" src="images/s/18.jpg" data-p="5" data-m="-6.0,18.2,25.0" alt="redstring_theory" style="left:86.0%;top:28.3%;width:13.8%;aspect-ratio:0.6663;object-position:50% 50%" />
-        <img class="item" src="images/s/03.jpg" data-p="3" data-m="79.3,33.1,27.0" alt="yongheng_campaign" style="left:46.5%;top:82.4%;width:16.3%;aspect-ratio:1.3333;object-position:50% 50%" />
-        <img class="item" src="images/s/01.jpg" data-p="1" data-m="32.1,64.6,21.6" alt="create_creator_creative" style="left:69.2%;top:2.1%;width:15.9%;aspect-ratio:1.4545;object-position:50% 50%" />
-        <img class="item" src="images/s/11.jpg" data-p="5" data-m="57.8,69.2,12.6" alt="redstring_theory" style="left:75.2%;top:82.7%;width:10.3%;aspect-ratio:0.7144;object-position:50% 50%" />
-        <img class="item" src="images/s/14.jpg" data-p="2" data-m="25.3,12.1,20.0" alt="stock_image_campaign" style="left:26.6%;top:-2.8%;width:9.6%;aspect-ratio:0.8000;object-position:50% 50%" />
-        <img class="item" src="images/s/23.jpg" data-p="1" data-m="25.4,73.1,14.6" alt="create_creator_creative" style="left:68.7%;top:31.6%;width:12.4%;aspect-ratio:1.3333;object-position:50% 50%" />
-        <img class="item" src="images/s/21.jpg" data-p="6" data-m="48.8,8.7,9.8" alt="wrap_hoodie" style="left:32.1%;top:82.0%;width:9.3%;aspect-ratio:0.7494;object-position:50% 50%" />
-        <img class="item" src="images/s/19.jpg" data-p="5" data-m="90.3,47.5,12.0" alt="redstring_theory" style="left:14.6%;top:1.0%;width:7.2%;aspect-ratio:0.6663;object-position:50% 50%" />
-        <img class="item" src="images/s/13.jpg" data-p="1" data-m="74.2,61.4,20.0" alt="create_creator_creative" style="left:42.1%;top:18.0%;width:7.7%;aspect-ratio:0.7494;object-position:50% 50%" />
-        <img class="item" src="images/s/22.jpg" data-p="1" data-m="52.9,35.7,12.0" alt="create_creator_creative" style="left:54.3%;top:15.8%;width:7.7%;aspect-ratio:0.7500;object-position:50% 50%" />
-        <img class="item" src="images/s/20.jpg" data-p="5" data-m="25.3,25.6,20.0" alt="redstring_theory" style="left:71.0%;top:57.9%;width:7.5%;aspect-ratio:0.7144;object-position:50% 50%" />
-        <img class="item" src="images/s/15.jpg" data-p="2" data-m="57.1,56.8,12.8" alt="stock_image_campaign" style="left:0.2%;top:13.1%;width:7.1%;aspect-ratio:0.8000;object-position:50% 50%" />
-        <img class="item" src="images/s/04.jpg" data-p="7" data-m="90.2,8.7,13.0" alt="marketing_campaign" style="left:39.5%;top:66.4%;width:8.9%;aspect-ratio:1.2498;object-position:50% 50%" />
-        <img class="item" src="images/s/17.jpg" data-p="4" data-m="-0.5,9.0,18.9" alt="tootired_campaign" style="left:56.5%;top:66.2%;width:8.8%;aspect-ratio:1.2500;object-position:50% 50%" />
-        <img class="item" src="images/s/02.jpg" data-p="3" data-m="-0.1,71.7,18.9" alt="yongheng_campaign" style="left:86.4%;top:67.3%;width:8.7%;aspect-ratio:1.3333;object-position:62% 50%" />
-        <img class="item" src="images/s/12.jpg" data-p="6" data-m="-0.4,53.9,9.6" alt="wrap_hoodie" style="left:60.0%;top:-1.0%;width:5.8%;aspect-ratio:0.7500;object-position:50% 50%" />
-        <img class="item" src="images/s/16.jpg" data-p="4" data-m="29.0,56.8,16.2" alt="tootired_campaign" style="left:90.3%;top:12.8%;width:8.6%;aspect-ratio:1.2998;object-position:50% 50%" />
-        <img class="item" src="images/s/10.jpg" data-p="4" data-m="83.2,17.7,21.6" alt="tootired_campaign" style="left:5.3%;top:67.2%;width:7.1%;aspect-ratio:1.3333;object-position:50% 50%" />
-        <img class="item" src="images/s/06.jpg" data-p="7" data-m="-2.1,42.7,12.6" alt="marketing_campaign" style="left:66.4%;top:90.3%;width:6.1%;aspect-ratio:0.7712;object-position:50% 50%" />
+        <!-- Bilder: Position mit left/top, Größe mit width (alles in % der Fläche), data-m = Handy -->
+                <div class="images">
+        <a class="item" href="projects.html#p7" tabindex="-1" data-m="50.7,17.8,25.0" style="--i:0;left:-0.1%;top:35.4%;width:12.1%;aspect-ratio:0.7150"><img class="weich" src="images/b/07.webp" alt="" /><img class="scharf" src="images/s/07.jpg" srcset="images/m/07.jpg 343w, images/s/07.jpg 715w" sizes="(max-width: 800px) 25vw, 19vw" alt="marketing_campaign" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p4" tabindex="-1" data-m="65.1,8.8,19.4" style="--i:1;left:19.2%;top:50.5%;width:14.8%;aspect-ratio:1.2500"><img class="weich" src="images/b/09.webp" alt="" /><img class="scharf" src="images/s/09.jpg" srcset="images/m/09.jpg 480w, images/s/09.jpg 1000w" sizes="(max-width: 800px) 19vw, 24vw" alt="tootired_campaign" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p4" tabindex="-1" data-m="-4.4,61.6,27.0" style="--i:2;left:19.3%;top:28.9%;width:13.4%;aspect-ratio:1.5009"><img class="weich" src="images/b/08.webp" alt="" /><img class="scharf" src="images/s/08.jpg" srcset="images/m/08.jpg 480w, images/s/08.jpg 1000w" sizes="(max-width: 800px) 27vw, 21vw" alt="tootired_campaign" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p5" tabindex="-1" data-m="-6.0,18.2,25.0" style="--i:3;left:86.0%;top:28.3%;width:13.8%;aspect-ratio:0.6663"><img class="weich" src="images/b/18.webp" alt="" /><img class="scharf" src="images/s/18.jpg" srcset="images/m/18.jpg 320w, images/s/18.jpg 666w" sizes="(max-width: 800px) 25vw, 22vw" alt="redstring_theory" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p3" tabindex="-1" data-m="79.3,33.1,27.0" style="--i:4;left:46.5%;top:82.4%;width:16.3%;aspect-ratio:1.3333"><img class="weich" src="images/b/03.webp" alt="" /><img class="scharf" src="images/s/03.jpg" srcset="images/m/03.jpg 480w, images/s/03.jpg 1000w" sizes="(max-width: 800px) 27vw, 26vw" alt="yongheng_campaign" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p1" tabindex="-1" data-m="32.1,64.6,21.6" style="--i:5;left:69.2%;top:2.1%;width:15.9%;aspect-ratio:1.4545"><img class="weich" src="images/b/01.webp" alt="" /><img class="scharf" src="images/s/01.jpg" srcset="images/m/01.jpg 480w, images/s/01.jpg 1000w" sizes="(max-width: 800px) 22vw, 25vw" alt="create_creator_creative" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p5" tabindex="-1" data-m="57.8,69.2,12.6" style="--i:6;left:75.2%;top:82.7%;width:10.3%;aspect-ratio:0.7144"><img class="weich" src="images/b/11.webp" alt="" /><img class="scharf" src="images/s/11.jpg" srcset="images/m/11.jpg 343w, images/s/11.jpg 714w" sizes="(max-width: 800px) 13vw, 16vw" alt="redstring_theory" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p2" tabindex="-1" data-m="25.3,12.1,20.0" style="--i:7;left:26.6%;top:-2.8%;width:9.6%;aspect-ratio:0.8000"><img class="weich" src="images/b/14.webp" alt="" /><img class="scharf" src="images/s/14.jpg" srcset="images/m/14.jpg 384w, images/s/14.jpg 800w" sizes="(max-width: 800px) 20vw, 15vw" alt="stock_image_campaign" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p1" tabindex="-1" data-m="25.4,73.1,14.6" style="--i:8;left:68.7%;top:31.6%;width:12.4%;aspect-ratio:1.3333"><img class="weich" src="images/b/23.webp" alt="" /><img class="scharf" src="images/s/23.jpg" srcset="images/m/23.jpg 480w, images/s/23.jpg 1000w" sizes="(max-width: 800px) 15vw, 20vw" alt="create_creator_creative" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p6" tabindex="-1" data-m="48.8,8.7,9.8" style="--i:9;left:32.1%;top:82.0%;width:9.3%;aspect-ratio:0.7494"><img class="weich" src="images/b/21.webp" alt="" /><img class="scharf" src="images/s/21.jpg" srcset="images/m/21.jpg 360w, images/s/21.jpg 749w" sizes="(max-width: 800px) 10vw, 15vw" alt="wrap_hoodie" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p5" tabindex="-1" data-m="90.3,47.5,12.0" style="--i:10;left:14.6%;top:1.0%;width:7.2%;aspect-ratio:0.6663"><img class="weich" src="images/b/19.webp" alt="" /><img class="scharf" src="images/s/19.jpg" srcset="images/m/19.jpg 320w, images/s/19.jpg 666w" sizes="(max-width: 800px) 12vw, 12vw" alt="redstring_theory" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p1" tabindex="-1" data-m="74.2,61.4,20.0" style="--i:11;left:42.1%;top:18.0%;width:7.7%;aspect-ratio:0.7494"><img class="weich" src="images/b/13.webp" alt="" /><img class="scharf" src="images/s/13.jpg" srcset="images/m/13.jpg 360w, images/s/13.jpg 749w" sizes="(max-width: 800px) 20vw, 12vw" alt="create_creator_creative" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p1" tabindex="-1" data-m="52.9,35.7,12.0" style="--i:12;left:54.3%;top:15.8%;width:7.7%;aspect-ratio:0.7500"><img class="weich" src="images/b/22.webp" alt="" /><img class="scharf" src="images/s/22.jpg" srcset="images/m/22.jpg 360w, images/s/22.jpg 750w" sizes="(max-width: 800px) 12vw, 12vw" alt="create_creator_creative" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p5" tabindex="-1" data-m="25.3,25.6,20.0" style="--i:13;left:71.0%;top:57.9%;width:7.5%;aspect-ratio:0.7144"><img class="weich" src="images/b/20.webp" alt="" /><img class="scharf" src="images/s/20.jpg" srcset="images/m/20.jpg 343w, images/s/20.jpg 714w" sizes="(max-width: 800px) 20vw, 12vw" alt="redstring_theory" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p2" tabindex="-1" data-m="57.1,57.3,12.8" style="--i:14;left:0.2%;top:13.1%;width:7.1%;aspect-ratio:0.8000"><img class="weich" src="images/b/15.webp" alt="" /><img class="scharf" src="images/s/15.jpg" srcset="images/m/15.jpg 384w, images/s/15.jpg 800w" sizes="(max-width: 800px) 13vw, 11vw" alt="stock_image_campaign" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p7" tabindex="-1" data-m="90.2,8.7,13.0" style="--i:15;left:39.5%;top:66.4%;width:8.9%;aspect-ratio:1.2498"><img class="weich" src="images/b/04.webp" alt="" /><img class="scharf" src="images/s/04.jpg" srcset="images/m/04.jpg 480w, images/s/04.jpg 1000w" sizes="(max-width: 800px) 13vw, 14vw" alt="marketing_campaign" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p4" tabindex="-1" data-m="-0.5,9.0,18.9" style="--i:16;left:56.5%;top:66.2%;width:8.8%;aspect-ratio:1.2500"><img class="weich" src="images/b/17.webp" alt="" /><img class="scharf" src="images/s/17.jpg" srcset="images/m/17.jpg 480w, images/s/17.jpg 1000w" sizes="(max-width: 800px) 19vw, 14vw" alt="tootired_campaign" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p3" tabindex="-1" data-m="-0.1,71.7,18.9" style="--i:17;left:86.4%;top:67.3%;width:8.7%;aspect-ratio:1.3333"><img class="weich" src="images/b/02.webp" alt="" /><img class="scharf" src="images/s/02.jpg" srcset="images/m/02.jpg 480w, images/s/02.jpg 1000w" sizes="(max-width: 800px) 19vw, 14vw" alt="yongheng_campaign" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p6" tabindex="-1" data-m="-0.4,53.9,9.6" style="--i:18;left:60.0%;top:-1.0%;width:5.8%;aspect-ratio:0.7500"><img class="weich" src="images/b/12.webp" alt="" /><img class="scharf" src="images/s/12.jpg" srcset="images/m/12.jpg 360w, images/s/12.jpg 750w" sizes="(max-width: 800px) 10vw, 9vw" alt="wrap_hoodie" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p4" tabindex="-1" data-m="29.0,57.3,16.2" style="--i:19;left:90.3%;top:12.8%;width:8.6%;aspect-ratio:1.2998"><img class="weich" src="images/b/16.webp" alt="" /><img class="scharf" src="images/s/16.jpg" srcset="images/m/16.jpg 480w, images/s/16.jpg 1000w" sizes="(max-width: 800px) 16vw, 14vw" alt="tootired_campaign" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p4" tabindex="-1" data-m="83.2,17.7,21.6" style="--i:20;left:5.3%;top:67.2%;width:7.1%;aspect-ratio:1.3333"><img class="weich" src="images/b/10.webp" alt="" /><img class="scharf" src="images/s/10.jpg" srcset="images/m/10.jpg 480w, images/s/10.jpg 1000w" sizes="(max-width: 800px) 22vw, 11vw" alt="tootired_campaign" decoding="async" fetchpriority="low" /></a>
+        <a class="item" href="projects.html#p7" tabindex="-1" data-m="-2.1,42.7,12.6" style="--i:21;left:66.4%;top:90.3%;width:6.1%;aspect-ratio:0.7712"><img class="weich" src="images/b/06.webp" alt="" /><img class="scharf" src="images/s/06.jpg" srcset="images/m/06.jpg 370w, images/s/06.jpg 771w" sizes="(max-width: 800px) 13vw, 10vw" alt="marketing_campaign" decoding="async" fetchpriority="low" /></a>
         </div>
 
         <!-- Logo in der Mitte -->
         <h1><img class="logo ein" style="--d:.3s" alt="manh duy anh lu | tootired" src="images/logo.png" width="1400" height="208" /></h1>
+        <a class="weiter" href="projects.html"><span>view projects</span> <i>→</i></a>
       </div>
     </div>
   </div>
@@ -143,334 +143,147 @@
 
   <script src="tt.js"></script>
   <script>
-    // Zoom-Einstellungen
-    const START = 1.8; // Größe am Anfang (nur Logo sichtbar)
-    const ENDE  = 1;   // Größe am Ende (alles sichtbar)
-    const BLUR  = 18;  // Stärke der Unschärfe am Anfang (px)
-    const ZOOM  = 1.6; // wie stark beim Drüberfahren reingezoomt wird
-
-    const world = document.getElementById("world");
-    const stage = document.querySelector(".stage");
+    const world = document.getElementById("world"), sticky = document.querySelector(".sticky"), seite = document.querySelector(".side");
     const items = [...document.querySelectorAll(".item")];
+    const istTouch = matchMedia("(hover: none)").matches;
+    const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const klemm = (v, min, max) => Math.min(Math.max(v, min), max);
 
     // ===== Anordnung: eigenes Layout fürs Handy + Sicherheitsabstand, damit sich nie Bilder berühren =====
-    items.forEach(img => { img._orig = { left: img.style.left, top: img.style.top, width: img.style.width }; });
-    function hochkant() { return innerWidth < 800 && innerHeight > innerWidth; }
+    items.forEach(el => { el._orig = ["left", "top", "width"].map(k => parseFloat(el.style[k])); });
     function anordnen() {
-      const mobil = hochkant();
+      const mobil = innerWidth < 800 && innerHeight > innerWidth;
+      const W = world.offsetWidth, H = world.offsetHeight, R = W / H;
       // Layout ist für ein bestimmtes Bildschirmformat gebaut; bei breiteren Bildschirmen Bilder verkleinern
-      const R = world.offsetWidth / world.offsetHeight, R0 = mobil ? 390 / 844 : 1.6;
-      const faktor = Math.min(1, R0 / R);
-      const menue = document.querySelector(".side").getBoundingClientRect();
-      const frei = innerWidth > 1000 ? (menue.right + 20) / world.offsetWidth * 100 : 0;   // Platz fürs Menü links
-      items.forEach(img => {
-        let l, t, w;
-        if (mobil && img.dataset.m) [l, t, w] = img.dataset.m.split(",").map(Number);
-        else [l, t, w] = [img._orig.left, img._orig.top, img._orig.width].map(parseFloat);
-        const a = +img.style.aspectRatio || 1;
-        const h0 = w * R / a, cx = l + w / 2, cy = t + h0 / 2;     // Mitte bleibt gleich
-        const nw = w * faktor, nh = nw * R / a;
-        const oben = (cy - nh / 2) / 100 * world.offsetHeight, unten = (cy + nh / 2) / 100 * world.offsetHeight;
-        const links = cx - nw / 2, trifft = frei && links < frei && oben < menue.bottom + 20 && unten > menue.top - 20;
-        img.style.left = (trifft ? frei : links) + "%"; img.style.top = (cy - nh / 2) + "%"; img.style.width = nw + "%";
+      const faktor = Math.min(1, (mobil ? 390 / 844 : 1.6) / R);
+      const m = seite.getBoundingClientRect(), frei = innerWidth > 1000 ? m.right + 20 : 0;   // Platz fürs Menü links
+      const box = items.map(el => {
+        const [l, t, w] = mobil ? el.dataset.m.split(",").map(Number) : el._orig, a = +el.style.aspectRatio.split("/")[0];
+        const b = { a, w: w * faktor * W / 100, x: (l + w / 2) * W / 100, y: t * H / 100 + w * W / 100 / a / 2 };   // Mitte bleibt gleich
+        if (frei && b.x - b.w / 2 < frei && b.y - b.w / a / 2 < m.bottom + 20 && b.y + b.w / a / 2 > m.top - 20) b.x = frei + b.w / 2;
+        return b;
       });
-      // Sicherheitsabstand in Pixeln: berühren sich zwei Bilder, wird das kleinere etwas verkleinert
-      const ABSTAND = mobil ? 8 : 12;
-      const W = world.offsetWidth, H = world.offsetHeight;
-      const box = img => { const l = img.offsetLeft, t = img.offsetTop; return { l, t, r: l + img.offsetWidth, b: t + img.offsetHeight }; };
-      for (let runde = 0; runde < 80; runde++) {
-        let geaendert = false;
-        for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
-          const a = box(items[i]), b = box(items[j]);
-          const dx = Math.max(b.l - a.r, a.l - b.r), dy = Math.max(b.t - a.b, a.t - b.b);
-          if (Math.max(dx, dy) >= ABSTAND) continue;
-          const kleiner = (a.r - a.l) * (a.b - a.t) < (b.r - b.l) * (b.b - b.t) ? items[i] : items[j];
-          const k = box(kleiner), cx = (k.l + k.r) / 2, cy = (k.t + k.b) / 2, nw = (k.r - k.l) * 0.92;
-          const nh = nw * (k.b - k.t) / (k.r - k.l);
-          kleiner.style.width = (nw / W * 100) + "%";
-          kleiner.style.left = ((cx - nw / 2) / W * 100) + "%";
-          kleiner.style.top = ((cy - nh / 2) / H * 100) + "%";
-          geaendert = true;
-        }
-        if (!geaendert) break;
+      // berühren sich zwei Bilder, wird das kleinere etwas verkleinert
+      const abstand = mobil ? 8 : 12;
+      for (let runde = 0, neu = true; neu && runde < 80; runde++) {
+        neu = false;
+        box.forEach((p, i) => box.slice(i + 1).forEach(q => {
+          if (Math.max(Math.abs(p.x - q.x) - (p.w + q.w) / 2, Math.abs(p.y - q.y) - (p.w / p.a + q.w / q.a) / 2) >= abstand) return;
+          (p.w * p.w / p.a < q.w * q.w / q.a ? p : q).w *= .92; neu = true;
+        }));
       }
-      items.forEach(img => { if (img._kopie) { img._kopie.style.left = img.style.left; img._kopie.style.top = img.style.top; img._kopie.style.width = img.style.width; } });
+      items.forEach((el, i) => {
+        const b = box[i];
+        el.style.left = (b.x - b.w / 2) / W * 100 + "%"; el.style.top = (b.y - b.w / b.a / 2) / H * 100 + "%"; el.style.width = b.w / W * 100 + "%";
+      });
     }
     anordnen();
-    let anordnenBreite = innerWidth;
-    addEventListener("resize", () => { if (innerWidth !== anordnenBreite || !hochkant()) { anordnenBreite = innerWidth; anordnen(); } });
-    let S = START;
-    let introP = 0; // Fortschritt des automatischen Rauszoomens (0 bis 1)
+    let breite = innerWidth;   // am Handy löst schon die Adressleiste "resize" aus, nur echte Breitenänderung zählt
+    addEventListener("resize", () => { if (!istTouch || innerWidth !== breite) { breite = innerWidth; zurueck(); anordnen(); } });
 
-    // Normalzustand: um das Logo herum gezoomt
-    function normal() {
-      const ox = world.offsetWidth * 0.5, oy = world.offsetHeight * 0.5;
-      return `translate(${ox * (1 - S)}px, ${oy * (1 - S)}px) scale(${S})`;
-    }
-
-    function update() {
-      const max = stage.offsetHeight - window.innerHeight;
-      const p = introP; // Fortschritt des Intros (0 bis 1)
-      const e = 1 - Math.pow(1 - p, 2); // sanfter auslaufen
-      S = START + (ENDE - START) * e;
-      if (!aktiv) world.style.transform = normal();
-
-      // Bilder werden beim Scrollen nacheinander scharf
-      items.forEach((img, i) => {
-        const start = 0.05 + (i / items.length) * 0.5;
-        const o = Math.min(Math.max((p - start) / 0.3, 0), 1);
-        img.style.opacity = 0.6 + 0.4 * o; // bleiben immer verschwommen
+    // ===== Schärfe: Bilder nahe der Maus werden scharf. Ohne Maus wandert ein "Geist" von Bild zu Bild. =====
+    let maus = null, geist = null, letzteMaus = -1e9, aktiv = null;
+    function schaerfen() {
+      const nah = (r, p, radius) => !p ? 0 : 1 - Math.min(Math.hypot(Math.max(r.left - p.x, 0, p.x - r.right), Math.max(r.top - p.y, 0, p.y - r.bottom)) / radius, 1);
+      const rects = items.map(el => el.getBoundingClientRect());   // erst lesen, dann schreiben
+      items.forEach((el, i) => {
+        const v = el === aktiv ? 1 : Math.max(nah(rects[i], maus, 320), nah(rects[i], geist, Math.min(280, innerWidth * .3)) * .5);
+        el.lastElementChild.style.opacity = v.toFixed(2);
       });
     }
-    // Klick auf ein Bild: Kamera fährt hin und zoomt rein.
-    // Nochmal klicken, Esc oder Scrollen: zurück.
-    let aktiv = null;
-    const sticky = document.querySelector(".sticky");
-
-    function fahrt() {
-      world.classList.add("fahrt");
-      clearTimeout(fahrt.t);
-      fahrt.t = setTimeout(() => world.classList.remove("fahrt"), 950);
+    function geistern() {
+      if (document.hidden || performance.now() - letzteMaus < 2500) return;
+      world.classList.remove("maus");
+      const r = items[Math.floor(Math.random() * items.length)].getBoundingClientRect();
+      geist = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      schaerfen();
     }
 
-    let kAkt = 1;
-    // Kamera fährt zu einem Bild. k = Zoomstufe (beim Wechsel bleibt sie gleich)
-    function hinfahren(img, mx, my, k) {
+    // ===== Großansicht mit Weg zum Projekt =====
+    const lb = document.getElementById("lightbox"), lbImg = lb.querySelector("img"), lbLink = lb.querySelector("a");
+    const schliessen = () => lb.classList.remove("offen");
+    lb.addEventListener("click", e => { if (e.target !== lbLink) schliessen(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { schliessen(); zurueck(); } });
+    items.forEach(el => el.addEventListener("click", e => {
+      e.preventDefault(); e.stopPropagation();
+      const img = el.lastElementChild;
+      lbImg.src = img.getAttribute("src").replace("/s/", "/"); lbImg.alt = img.alt;
+      lbLink.textContent = img.alt + " →"; lbLink.href = el.href;
+      lb.classList.add("offen");
+    }));
+
+    // ===== Kamera (nur mit Maus): fährt zum Bild unter der Maus und wieder zurück =====
+    let zoom = 1, bewegt = false, wartet = null, wartetBild = null, wegTimer = null, start = { x: 0, y: 0 };
+    function fahren(transform) {
+      world.classList.add("fahrt"); world.style.transform = transform;
+      bewegt = true; clearTimeout(fahren.t);
+      fahren.t = setTimeout(() => { bewegt = false; world.classList.remove("fahrt"); pruefen(); }, 920);
+      if (maus) start = { ...maus };
+    }
+    function hinfahren(el) {
+      const W = innerWidth, H = innerHeight, r = el.getBoundingClientRect();
+      if (!aktiv) zoom = Math.max(1, Math.min(1.6, (H - 70) * .45 / el.offsetHeight, W * .4 / el.offsetWidth));   // beim Wechsel bleibt die Zoomstufe
       if (aktiv) aktiv.classList.remove("aktiv");
-      aktiv = img;
-      img.classList.add("aktiv");
-      world.classList.add("fokus");
-      const W = window.innerWidth, H = window.innerHeight;
-      if (!k) k = Math.max(S, Math.min(S * ZOOM, (H - 70) * 0.45 / img.offsetHeight, W * 0.4 / img.offsetWidth));
-      kAkt = k;
-      const sr = sticky.getBoundingClientRect();
-      const lx = sr.left + world.offsetLeft, ly = sr.top + world.offsetTop;
-      // Stelle des Bildes unter der Maus bleibt unter der Maus
-      const ir = img.getBoundingClientRect();
-      const fx = Math.min(Math.max((mx - ir.left) / ir.width, 0), 1);
-      const fy = Math.min(Math.max((my - ir.top) / ir.height, 0), 1);
-      const iw = img.offsetWidth * k, ih = img.offsetHeight * k;
-      const klemm = (v, min, max) => Math.min(Math.max(v, min), max);
-      let left = mx - fx * iw, top = my - fy * ih;
-      const rand = W > 1000 ? document.querySelector(".side").getBoundingClientRect().right + 20 : 16;   // Menü bleibt frei
-      left = klemm(left, rand, W - 16 - iw);
-      top  = klemm(top, 80, H - 16 - ih);
-      left = klemm(left, mx + 12 - iw, mx - 12);
-      top  = klemm(top,  my + 12 - ih, my - 12);
-      fahrt();
-      world.style.transform = `translate(${left - lx - k * img.offsetLeft}px, ${top - ly - k * img.offsetTop}px) scale(${k})`;
+      aktiv = el; el.classList.add("aktiv");
+      // Stelle des Bildes unter der Maus bleibt unter der Maus, Menü und Kopf bleiben frei
+      const w = el.offsetWidth * zoom, h = el.offsetHeight * zoom, m = maus;
+      let x = klemm(m.x - klemm((m.x - r.left) / r.width, 0, 1) * w, W > 1000 ? seite.getBoundingClientRect().right + 20 : 16, W - 16 - w);
+      let y = klemm(m.y - klemm((m.y - r.top) / r.height, 0, 1) * h, 80, H - 16 - h);
+      x = klemm(x, m.x + 12 - w, m.x - 12); y = klemm(y, m.y + 12 - h, m.y - 12);
+      fahren(`translate(${x - zoom * el.offsetLeft}px, ${y - zoom * el.offsetTop}px) scale(${zoom})`);
     }
-
     function zurueck() {
       if (!aktiv) return;
-      fahrt();
-      aktiv.classList.remove("aktiv");
-      world.classList.remove("fokus");
-      world.style.transform = normal();
-      aktiv = null;
+      aktiv.classList.remove("aktiv"); aktiv = null;
+      fahren("none");
     }
-
-    let gesperrt = false, absicht = null, maus = { x: -9999, y: -9999 };
-    const istTouch = matchMedia("(hover: none)").matches;
-    // nur echte Maus zählt (Antippen am Handy erzeugt sonst eine "Geister-Mausposition", die hängen bleibt)
-    document.addEventListener("pointermove", e => { if (istTouch || e.pointerType !== "mouse") return; maus = { x: e.clientX, y: e.clientY }; naehe(); });
-
-    // Bilder in der Nähe der Maus werden auch schärfer (je näher, desto schärfer)
-    const RADIUS = 320; // Reichweite in px
-    const FOKUS = 1;     // Bild mit data-fokus: so unscharf ist es höchstens (0 = scharf, 1 = normal)
-
-    // "Geister-Maus": ein unsichtbarer Cursor wandert über die Bilder und macht sie etwas schärfer
-    const GEIST_MIN = 0.5;  // wie scharf Bilder durch den Geist werden (0 = ganz scharf, 1 = gar nicht)
-    const GEIST_RADIUS = 280;  // Reichweite des Geists in px
-    const geist = { x: innerWidth * 0.3, y: innerHeight * 0.6, vx: 0, vy: 0, zx: 0, zy: 0, pause: 0, staerke: 0 };
-    let letzteEchteMaus = -1e9;
-    document.addEventListener("pointermove", e => { if (!istTouch && e.pointerType === "mouse") letzteEchteMaus = performance.now(); });
-    function neuesZiel() {
-      // meistens zu einem Bild, manchmal irgendwohin
-      const sichtbar = items.filter(i => { const r = i.getBoundingClientRect();
-        return r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; });
-      if (sichtbar.length && Math.random() < 0.85) {
-        const r = sichtbar[Math.floor(Math.random() * sichtbar.length)].getBoundingClientRect();
-        geist.zx = r.left + r.width * (0.25 + Math.random() * 0.5);
-        geist.zy = r.top + r.height * (0.25 + Math.random() * 0.5);
-      } else {
-        geist.zx = Math.random() * innerWidth; geist.zy = Math.random() * innerHeight;
-      }
+    function bildUnter() {
+      const drin = el => { const r = el.getBoundingClientRect(); return maus.x >= r.left && maus.x <= r.right && maus.y >= r.top && maus.y <= r.bottom; };
+      return !maus ? null : aktiv && drin(aktiv) ? aktiv : items.find(drin) || null;
     }
-    neuesZiel();
-    let letzteZeit = performance.now();
-    function geistBewegen(jetzt) {
-      const dt = Math.min((jetzt - letzteZeit) / 16.7, 3); letzteZeit = jetzt;
-      if (geist.pause > 0) { geist.pause -= dt * 16.7; }
-      else {
-        const dx = geist.zx - geist.x, dy = geist.zy - geist.y, d = Math.hypot(dx, dy);
-        if (d < 25) { geist.pause = 400 + Math.random() * 1600; neuesZiel(); }
-        geist.vx += dx * 0.0016 * dt; geist.vy += dy * 0.0016 * dt;   // zum Ziel ziehen
-        geist.vx *= Math.pow(0.93, dt); geist.vy *= Math.pow(0.93, dt); // bremsen
-        const v = Math.hypot(geist.vx, geist.vy), vmax = 3.2;
-        if (v > vmax) { geist.vx *= vmax / v; geist.vy *= vmax / v; }
-      }
-      geist.x += geist.vx * dt; geist.y += geist.vy * dt;
-      // Geist blendet aus, solange jemand selbst die Maus bewegt
-      const ziel = !ruhig && jetzt - letzteEchteMaus > 2500 ? 1 : 0;
-      geist.staerke += (ziel - geist.staerke) * 0.03 * dt;
-    }
-
-    function naehe() {} // (wird jetzt laufend in schleife() berechnet)
-    // Zu jedem Bild eine scharfe Kopie anlegen, die nur ein-/ausgeblendet wird.
-    // Die Unschärfe selbst bleibt fest – ständig neu berechnete Unschärfe flackert in vielen Browsern (v. a. Safari).
-    {
-      items.forEach(img => {
-        const k = img.cloneNode(false);
-        k.className = "item-scharf";
-        k.style.filter = "none";
-        k.style.opacity = "0";
-        img.style.filter = `blur(${istTouch ? 12 : BLUR}px)`;   // Unschärfe bleibt fest -> kein Flackern
-        k.removeAttribute("data-fokus"); k.alt = "";
-        img.after(k);
-        img._kopie = k;
-      });
-    }
-    // Reichweite des Geists an die Bildschirmbreite anpassen (Handy = kleiner)
-    let GEIST_R = Math.min(GEIST_RADIUS, innerWidth * 0.3);
-    addEventListener("resize", () => { GEIST_R = Math.min(GEIST_RADIUS, innerWidth * 0.3); });
-    function schleife(jetzt) {
-      requestAnimationFrame(schleife);
-      geistBewegen(jetzt);
-      const rects = items.map(img => img.getBoundingClientRect());   // erst lesen …
-      items.forEach((img, i) => {                                    // … dann schreiben
-        const r = rects[i];
-        const dx = Math.max(r.left - maus.x, 0, maus.x - r.right);
-        const dy = Math.max(r.top - maus.y, 0, maus.y - r.bottom);
-        let t = Math.min(Math.hypot(dx, dy) / RADIUS, 1);
-        const gx = Math.max(r.left - geist.x, 0, geist.x - r.right);
-        const gy = Math.max(r.top - geist.y, 0, geist.y - r.bottom);
-        const g = Math.min(Math.hypot(gx, gy) / GEIST_R, 1);
-        t = Math.min(t, 1 - (1 - g) * (1 - GEIST_MIN) * geist.staerke);
-        if (img.hasAttribute("data-fokus")) t = Math.min(t, FOKUS);
-        if (img === aktiv) t = 0;
-        const cur = img._b === undefined ? 1 : img._b;               // 0 = scharf, 1 = unscharf
-        img._b = cur + (t - cur) * 0.12;
-        if (img._b < 0.02 && t === 0) img._b = 0;
-        {
-          const op = Math.round((1 - img._b) * 40) / 40;
-          if (op !== img._gezeigt) { img._gezeigt = op; img._kopie.style.opacity = op; }
-          const tr = img.style.transform || "";
-          if (img._kopie._tr !== tr) { img._kopie._tr = tr; img._kopie.style.transform = tr; }
-        }
-      });
-    }
-    requestAnimationFrame(schleife);
-    document.addEventListener("mouseleave", () => { maus = { x: -9999, y: -9999 }; naehe(); });
-    window.addEventListener("scroll", () => naehe(), { passive: true });
-
-    // Hover-Steuerung: prüft bei jeder Mausbewegung, über welchem Bild die Maus ist
-    let bewegt = false, absichtImg = null, wegTimer = null;
-    const DAUER = 900; // Dauer einer Kamerafahrt (ms)
-
-    function bewegen() {
-      bewegt = true;
-      clearTimeout(bewegen.t);
-      bewegen.t = setTimeout(() => { bewegt = false; pruefen(); }, DAUER);
-    }
-
-    // Welches Bild liegt unter der Maus? (nach Position, nicht nach oberstem Element –
-    // so stören Navigation, Text oder Kopien nicht)
-    function bildUnter(x, y) {
-      const drin = el => { const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
-      if (aktiv && drin(aktiv)) return aktiv;          // aktuelles Bild hat Vorrang
-      for (let i = items.length - 1; i >= 0; i--) if (drin(items[i])) return items[i];
-      return null;
-    }
-    let mausBeimZoom = { x: 0, y: 0 };
-    function pruefen(e) {
-      if (bewegt) return;
-      // hat der Besucher die Maus seit dem letzten Zoom selbst bewegt?
-      const vonMaus = Math.hypot(maus.x - mausBeimZoom.x, maus.y - mausBeimZoom.y) >= 8;
-      const unter = bildUnter(maus.x, maus.y);
-
+    function pruefen() {
+      if (bewegt || !maus || !world.classList.contains("fertig")) return;
+      const vonMaus = Math.hypot(maus.x - start.x, maus.y - start.y) >= 8;   // nur echte Mausbewegung zählt, nicht die Kamera
+      const unter = bildUnter();
       if (unter) {
         clearTimeout(wegTimer); wegTimer = null;
-        if (unter === aktiv) return;
-        if (aktiv && !vonMaus) return;                  // nur echte Mausbewegung wechselt das Bild
-        if (absichtImg !== unter) {
-          // kurz auf dem Bild verweilen, bevor die Kamera fährt – beim schnellen Drüberwischen passiert nichts
-          clearTimeout(absicht); absichtImg = unter;
-          absicht = setTimeout(() => {
-            absichtImg = null;
-            if (bewegt || bildUnter(maus.x, maus.y) !== unter) return;
-            hinfahren(unter, maus.x, maus.y, aktiv ? kAkt : 0); mausBeimZoom = { ...maus }; bewegen();
-          }, aktiv ? 220 : 150);
-        }
+        if (unter === aktiv || (aktiv && !vonMaus) || wartetBild === unter) return;
+        clearTimeout(wartet); wartetBild = unter;   // kurz verweilen, beim schnellen Drüberwischen passiert nichts
+        wartet = setTimeout(() => { wartetBild = null; if (!bewegt && bildUnter() === unter) hinfahren(unter); }, aktiv ? 220 : 150);
       } else {
-        clearTimeout(absicht); absichtImg = null;
-        // rauszoomen nur, wenn die Maus wirklich bewegt wurde (nicht weil die Kamera sich bewegt hat)
-        if (!aktiv || !vonMaus || wegTimer) return;
-        wegTimer = setTimeout(() => {
-          wegTimer = null;
-          if (!bildUnter(maus.x, maus.y)) { zurueck(); bewegen(); }
-        }, 450);
+        clearTimeout(wartet); wartetBild = null;
+        if (aktiv && vonMaus && !wegTimer) wegTimer = setTimeout(() => { wegTimer = null; if (!bildUnter()) zurueck(); }, 450);
       }
     }
-
-    // Großansicht
-    const lb = document.getElementById("lightbox");
-    const lbImg = lb.querySelector("img");
-    const lbLink = lb.querySelector("a");
-    function oeffnen(img) {
-      lbImg.src = img.src.replace("/s/", "/"); lbImg.alt = img.alt;
-      lbLink.textContent = img.alt + " →"; lbLink.href = "projects.html#p" + img.dataset.p;
-      lb.classList.add("offen");
-    }
-    function schliessen() { lb.classList.remove("offen"); }
-    lb.addEventListener("click", e => { e.stopPropagation(); if (e.target !== lbLink) schliessen(); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") schliessen(); });
-
-    const mitMaus = matchMedia("(hover: hover)").matches;
-    if (mitMaus) {
-      document.addEventListener("mousemove", pruefen);
-      // Klick auf ein Bild: groß anzeigen
-      items.forEach(img => img.addEventListener("click", e => { e.stopPropagation(); oeffnen(img); }));
+    if (!istTouch) {
+      let geplant = false;
+      document.addEventListener("pointermove", e => {
+        if (e.pointerType !== "mouse") return;
+        maus = { x: e.clientX, y: e.clientY }; geist = null; letzteMaus = performance.now();
+        if (geplant) return;
+        geplant = true;
+        requestAnimationFrame(() => { geplant = false; world.classList.add("maus"); schaerfen(); pruefen(); });
+      });
+      document.addEventListener("mouseleave", () => { maus = null; schaerfen(); });
+      sticky.addEventListener("click", zurueck);
+      addEventListener("wheel", zurueck, { passive: true });
     } else {
-      items.forEach(img => img.addEventListener("click", e => {
-        e.stopPropagation();
-        if (aktiv === img) oeffnen(img);           // zweites Antippen: groß anzeigen
-        else hinfahren(img, e.clientX, e.clientY, aktiv ? kAkt : 0);
-      }));
+      // Handy: nach oben wischen führt weiter zu den Projekten
+      let y0 = 0;
+      sticky.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, { passive: true });
+      sticky.addEventListener("touchend", e => { if (y0 - e.changedTouches[0].clientY > 80) location.href = "projects.html"; }, { passive: true });
     }
-    sticky.addEventListener("click", zurueck);
-    document.addEventListener("keydown", e => { if (e.key === "Escape") zurueck(); });
-    window.addEventListener("wheel", zurueck, { passive: true });
-    window.addEventListener("touchmove", zurueck, { passive: true });
 
-    window.addEventListener("scroll", update, { passive: true });
-    // Handy: Adressleiste ein/aus löst "resize" aus – nur bei echter Breitenänderung neu berechnen
-    let letzteBreite = innerWidth;
-    window.addEventListener("resize", () => { if (!istTouch || innerWidth !== letzteBreite) { letzteBreite = innerWidth; update(); } });
-    update();
-
-    // Beim Ankommen: 2,5 Sekunden nur das Logo, dann automatisch rauszoomen
-    const AUTO_START = 2500;  // ms bis zum Rauszoomen
-    const AUTO_DAUER = 2800;  // wie lange das Rauszoomen dauert (ms)
-    // Intro: zuerst nur das Logo, dann rauszoomen und Bilder einblenden.
-    // Gezählt wird nur Zeit, in der die Seite wirklich gezeichnet wird (requestAnimationFrame),
-    // damit das Intro nicht schon im Hintergrund abläuft, bevor man die Seite sieht.
-    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-    window.scrollTo(0, 0);
-    const bilderEbene = document.querySelector(".images");
-    const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-    const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;   // ohne Zoom und Geister-Maus
-    let sichtbareZeit = ruhig ? 1e9 : 0, letzterFrame = null;
-    function intro(jetzt) {
-      if (letzterFrame !== null) sichtbareZeit += Math.min(jetzt - letzterFrame, 50);
-      letzterFrame = jetzt;
-      const q = Math.min(Math.max((sichtbareZeit - AUTO_START) / AUTO_DAUER, 0), 1);
-      if (q > 0) bilderEbene.classList.add("zeigen");
-      introP = ease(q);
-      update();
-      if (q < 1) requestAnimationFrame(intro);
+    // ===== Anfang: zuerst nur das Logo, dann rauszoomen und Bilder einblenden (erst, wenn man die Seite sieht) =====
+    function anfang() {
+      if (document.hidden) return document.addEventListener("visibilitychange", anfang, { once: true });
+      const warten = ruhig ? 0 : 1800, dauer = ruhig ? 0 : 2600;
+      const s = innerWidth < 600 ? 1.5 : 1.8, v = (1 - s) * 50 + "%";   // um die Mitte herum gezoomt
+      world.animate([{ transform: `translate(${v}, ${v}) scale(${s})` }, { transform: "none" }], { delay: warten, duration: dauer, easing: "cubic-bezier(.5,0,.15,1)", fill: "backwards" });
+      setTimeout(() => world.classList.add("zeigen"), warten);
+      setTimeout(() => { world.classList.add("fertig"); if (!ruhig) { geistern(); setInterval(geistern, 1700); } }, warten + dauer);
     }
-    window.addEventListener("load", () => requestAnimationFrame(intro));
+    anfang();
   </script>
 </body>
 </html>
