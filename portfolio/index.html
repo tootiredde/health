@@ -65,7 +65,16 @@
       background: linear-gradient(to right, rgba(255,255,255,.95) 60%, rgba(255,255,255,0));
       -webkit-mask-image: linear-gradient(to top, #000 45%, transparent); mask-image: linear-gradient(to top, #000 45%, transparent);
     }
-    @media (max-width: 600px) { .intro { right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); max-width: none; } .intro::before { width: 100vw; background: rgba(255,255,255,.95); } .weiter { font-size: 15px; } }
+    @media (max-width: 600px) { .intro { right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); max-width: none; } .intro::before { width: 100vw; height: calc(100% + 72px); background: rgba(255,255,255,.95); -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to top, #000 calc(100% - 56px), transparent); } }
+
+    /* Handy: statt des Links unter dem Logo steht unten "swipe up" */
+    .hoch { display: none; }
+    @media (hover: none) {
+      .weiter { display: none; }
+      .hoch { display: block; justify-self: center; margin: 10px 0 -10px; padding: 6px 24px; font-size: 11px; text-align: center; }
+      .hoch svg { display: block; width: 12px; margin: 0 auto 5px; fill: none; stroke: currentcolor; animation: hoch 1.8s ease-in-out infinite; }
+      @keyframes hoch { 50% { transform: translateY(-4px); } }
+    }
   </style>
 </head>
 <body data-wechsel>
@@ -100,6 +109,7 @@
       <p>sáng tạo là tồn tại mãi mãi.</p>
       <p>Đây là một góc nhìn vào các tác phẩm thiết kế của tôi từ năm 2024 đến 2026. Mỗi dự án ở đây đều chứa đựng một phần con người tôi. Hãy dành thời gian, khám phá các mục và làm quen với con người đằng sau những tác phẩm này.</p>
     </div>
+    <a class="hoch" href="projects.html"><svg viewBox="0 0 12 7" aria-hidden="true"><path d="M1 6l5-5 5 5" /></svg>swipe up</a>
   </div>
 
   <div class="stage">
@@ -268,10 +278,16 @@
       sticky.addEventListener("click", zurueck);
       addEventListener("wheel", zurueck, { passive: true });
     } else {
-      // Handy: nach oben wischen führt weiter zu den Projekten
-      let y0 = 0;
-      sticky.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, { passive: true });
-      sticky.addEventListener("touchend", e => { if (y0 - e.changedTouches[0].clientY > 80) location.href = "projects.html"; }, { passive: true });
+      // Handy: irgendwo nach oben wischen führt zu den Projekten
+      let y0 = null;
+      document.addEventListener("touchstart", e => {
+        const frei = e.touches.length === 1 && !lb.classList.contains("offen") && !document.documentElement.classList.contains("menu-offen");
+        y0 = frei ? e.touches[0].clientY : null;
+      }, { passive: true });
+      document.addEventListener("touchmove", e => {
+        if (y0 === null || y0 - e.touches[0].clientY < 50) return;
+        y0 = null; location.href = "projects.html";
+      }, { passive: true });
     }
 
     // ===== Anfang: zuerst nur das Logo, dann rauszoomen und Bilder einblenden (erst, wenn man die Seite sieht) =====
