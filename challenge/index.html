@@ -22,8 +22,10 @@
 .chk{min-height:44px;gap:12px}.chk input{width:24px;height:24px;margin:0;accent-color:var(--i)}
 .pill{text-align:center}.pill:disabled{opacity:.4}.hb2{width:44px;padding:0;font-size:22px}
 .del{min-width:44px;min-height:44px;text-align:center;font-size:22px;color:var(--m)}
+/* kalender der schritte */
+.kg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:12px;text-align:center}.kg button{display:grid;justify-items:center;gap:2px;min-height:48px;padding:4px 0;border-radius:8px;font-size:12px;color:var(--m);white-space:nowrap}.kg b{width:20px;height:20px;display:grid;place-items:center}.kg i{border-radius:50%}.kg .heute{color:var(--i);text-decoration:underline;text-underline-offset:3px}.kg [aria-pressed=true]{box-shadow:inset 3px 3px 7px var(--d),inset -3px -3px 7px var(--h)}
 .gate{min-height:60vh;display:grid;place-content:center;justify-items:center;text-align:center;gap:16px}
-#st{position:fixed;bottom:16px;left:0;right:0;text-align:center;pointer-events:none}
+#st{position:fixed;bottom:16px;left:50%;translate:-50%;width:max-content;max-width:calc(100% - 32px);padding:12px 20px;border-radius:99px;background:var(--c);color:var(--i);box-shadow:5px 5px 12px var(--d),-5px -5px 12px var(--h);text-align:center;pointer-events:none}#st:empty{display:none}
 #lb{position:fixed;inset:0;z-index:5;background:var(--p);display:grid;place-items:center;cursor:zoom-out}#lb img{max-width:92vw;max-height:88vh;object-fit:contain;border-radius:16px}
 </style>
 <script src="https://accounts.google.com/gsi/client" async></script>
@@ -66,13 +68,19 @@ const shrink=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const c=
 const wd=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','').toLowerCase();
 
 const tag=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}).toLowerCase();
+// kalender der schritte: ein punkt je tag, voll beim tagesschnitt fürs ziel; name antippen wechselt die person, tag antippen zeigt die zahl. vergangene tage ohne eintrag sind rote ringe, eigene lassen sich nachtragen (foto verlangt das formular)
+let kU,kD,fDay;
+function kal(){const c=CH.steps,n=tage(c.von,c.bis)+1,soll=Math.ceil(c.ziel/n),u=users[kU]?kU:me.uid,t=ds(new Date()),S={};logs.forEach(l=>{if(l.uid==u&&l.kind=='steps')S[l.day]=(S[l.day]||0)+l.v});
+  const D=[...Array(n)].map((_,i)=>{const d=new Date(c.von+'T12:00');d.setDate(d.getDate()+i);return ds(d)}),fehlt=D.filter(d=>d<t&&!S[d]).length,leer=(new Date(c.von+'T12:00').getDay()+6)%7;
+  return `<div class="row" id="kal"><div class="w bl"><span class="g">${esc(nm(u))}</span><span class="s num" role="status">${kD?`${tag(kD)}, ${S[kD]?fmt(S[kD])+' steps':kD>t?'still to come':'nothing logged'}`:fehlt?`<span style="color:var(--r)">${fehlt} ${fehlt==1?'day':'days'} missing</span>`:'nothing missing'}</span></div>
+  <div class="kg">${['mo','tu','we','th','fr','sa','su'].map(x=>`<span class="s">${x}</span>`).join('')}${D.map((d,i)=>{const g=S[d]?6+14*Math.min(1,S[d]/soll):4;return `<button type="button" data-d="${d}" aria-pressed="${d==kD}" aria-label="${tag(d)}, ${S[d]?fmt(S[d])+' steps':'nothing logged'}"${i?'':` style="grid-column:${leer+1}"`}><b><i style="${!S[d]&&d<t?'width:14px;height:14px;border:1.5px solid var(--r)':`width:${g.toFixed(1)}px;height:${g.toFixed(1)}px;background:var(--${S[d]?'i':'n'})`}"></i></b><span class="num${d==t?' heute':''}">${+d.slice(8)==1||!i?tag(d):+d.slice(8)}</span></button>`}).join('')}</div>${kD&&kD<=t&&!S[kD]&&u==me.uid?`<button type="button" class="pill" style="width:100%;margin-top:16px" data-add="${kD}">add ${tag(kD)} with photo</button>`:''}<p class="s" style="margin-top:12px">a full dot is ${fmt(soll)} steps, a red ring is a missing day</p></div>`}
 // karte einer challenge: gewertet wird nur der zeitraum. hinten liegt, wer am ende von gestern unter dem gleichmäßigen soll war, heute zählt noch nicht als versäumt
 function board(k){
   const c=CH[k],ges=tage(c.von,c.bis)+1,um=Math.min(ges,Math.max(0,tage(c.von,ds(new Date())))),soll=Math.floor(c.ziel*um/ges),left=ges-um;
   const rows=Object.keys(users).map(u=>[u,logs.filter(l=>l.uid==u&&l.kind==k&&l.day>=c.von&&l.day<=c.bis).reduce((t,l)=>t+(k=='gym'?1:l.v),0)]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]);
   return `<section class="k"><div class="w bl"><span class="g s">${c.t}</span><span class="s">${left<1?'finished':left==1?'last day':left+' days left'}</span></div>
   <h2 class="b" style="margin-top:4px">${fmt(c.ziel)} ${c.e(c.ziel)}</h2><p class="s">${k=='gym'?'4 a week, ':''}${tag(c.von)} to ${tag(c.bis)}</p>
-  <div style="margin-top:16px">${rows.map(([u,v])=>{const f=soll-v;return `<div class="row"><div class="w">${av(u)}<span class="g">${esc(nm(u))}${f>0?` <span class="s" style="color:var(--r)">${u==me.uid?'you’re behind the goal':'behind the goal'}</span>`:''}</span><span class="b num">${fmt(v)}</span></div>${f>0?`<div class="s num" style="padding-left:40px">${fmt(f)} ${c.e(f)} to catch up</div>`:''}${dots(Math.min(1,v/c.ziel))}</div>`}).join('')||'<p class="s">nothing yet</p>'}</div></section>`}
+  <div style="margin-top:16px">${rows.map(([u,v])=>{const f=soll-v;return `<div class="row"><${k=='steps'?`button type="button" data-u="${esc(u)}" style="width:100%"`:'div'} class="w">${av(u)}<span class="g">${esc(nm(u))}${f>0?` <span class="s" style="color:var(--r)">${u==me.uid?'you’re behind the goal':'behind the goal'}</span>`:''}</span><span class="b num">${fmt(v)}</span></${k=='steps'?'button':'div'}>${f>0?`<div class="s num" style="padding-left:40px">${fmt(f)} ${c.e(f)} to catch up</div>`:''}${dots(Math.min(1,v/c.ziel))}</div>`}).join('')||'<p class="s">nothing yet</p>'}${k=='steps'?kal():''}</div></section>`}
 // gewicht: erster gegen letzten wert, sortiert in richtung des eigenen ziels
 function weight(){
   const wt=Object.keys(users).map(u=>{const L=logs.filter(l=>l.uid==u&&l.kind=='weight').sort((x,y)=>x.day.localeCompare(y.day));if(!L.length)return null;
@@ -85,7 +93,7 @@ const line=l=>l.kind=='steps'?`${fmt(l.v)} steps`:l.kind=='gym'?`gym${l.note?', 
 function form(){
   const t=ds(new Date()),[s,e]=week(),mine=logs.filter(l=>l.uid==me.uid&&l.day>=s&&l.day<=e).sort((x,y)=>y.day.localeCompare(x.day)||y.at-x.at);
   return `<h1 class="x">log</h1><form class="k form" id="lf"><p class="s">steps and gym need a photo as proof</p>
-  <label class="f"><span class="s">day</span><input type="date" name="day" value="${t}" min="${CH.steps.von}" max="${t}" required></label>
+  <label class="f"><span class="s">day</span><input type="date" name="day" value="${fDay||t}" min="${CH.steps.von}" max="${t}" required></label>
   <label class="f"><span class="s">steps</span><input type="number" name="steps" min="0" max="150000" inputmode="numeric" placeholder="10400"></label>
   <label class="f"><span class="s">screenshot of your steps</span><input type="file" name="stepsPic" accept="image/*"></label>
   <label class="w chk"><input type="checkbox" name="gym"> gym done</label>
@@ -109,7 +117,7 @@ function profil(need){const u=users[me.uid]||{};
 function render(){
   $('#mn').hidden=!me;
   if(!me){$('#main').innerHTML=`<div class="gate"><h1 class="x">challenge</h1><p class="s">${fmt(CH.steps.ziel)} steps and ${CH.gym.ziel} gym sessions with friends</p><button type="button" class="pill" id="in">sign in with google</button></div>`;$('#in').onclick=signIn;return}
-  const T=['ranking','eintragen','feed','profil'],h=location.hash.slice(1),need=!users[me.uid],v=need?'profil':T.includes(h)?h:'ranking';
+  const T=['ranking','eintragen','feed','profil'],h=location.hash.slice(1),need=!users[me.uid],v=need?'profil':T.includes(h)?h:'ranking';if(v!='eintragen')fDay='';
   document.querySelectorAll('#mn a').forEach(a=>a.toggleAttribute('aria-current',a.hash=='#'+v));$('#mn u').style.transform=`translateX(${T.indexOf(v)*100}%)`;
   $('#main').innerHTML=v=='eintragen'?form():v=='feed'?feed():v=='profil'?profil(need):boards();
 }
@@ -127,8 +135,10 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=new Form
   if(f.get('kg'))w.push(fs.setDoc(fs.doc(db,'ch_logs',`${uid}_${day}_weight`),{uid,day,kind:'weight',v:Math.round(+f.get('kg')*10)/10,at}));
   if(f.get('gym')){const img=await up(gp,`${uid}_${at}_g`);w.push(fs.setDoc(fs.doc(db,'ch_logs',`${uid}_${day}_gym_${at}`),{uid,day,kind:'gym',v:1,note:String(f.get('note')||'').trim().slice(0,40),img,at}))}
   if(!w.length){status('nothing entered');return}
-  await Promise.all(w);status('saved')}catch(err){status('error: '+(err.code||err.message));const b=$('#sv');if(b){b.disabled=false;b.textContent='save'}}});
+  fDay='';await Promise.all(w);status('saved')}catch(err){status('error: '+(err.code||err.message));const b=$('#sv');if(b){b.disabled=false;b.textContent='save'}}});
 document.addEventListener('click',async e=>{const z=e.target.closest('[data-lb]');if(z){$('#lb img').src=IMG[z.dataset.lb];$('#lb').hidden=false;return}if(e.target.closest('#lb')){$('#lb').hidden=true;return}
+  const n=e.target.closest('[data-add]');if(n){fDay=n.dataset.add;location.hash='eintragen';return}
+  const q=e.target.closest('[data-u],[data-d]');if(q){if(q.dataset.u){kU=q.dataset.u;kD=''}else kD=kD==q.dataset.d?'':q.dataset.d;const f=q.dataset.d;$('#kal').outerHTML=kal();if(f)$(`[data-d="${f}"]`).focus({preventScroll:true});return}
   const w=e.target.closest('[data-w]');if(w){wk=Math.min(0,wk+ +w.dataset.w);return render()}
   const d=e.target.closest('[data-del]');if(d){try{const im=logs.find(l=>l.id==d.dataset.del)?.img;await fs.deleteDoc(fs.doc(db,'ch_logs',d.dataset.del));if(im)fs.deleteDoc(fs.doc(db,'ch_imgs',im)).catch(()=>{})}catch(err){status('error: '+(err.code||err.message))}}
   if(e.target.id=='out'){await au.signOut(auth)}});
