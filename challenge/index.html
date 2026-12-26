@@ -74,13 +74,14 @@ main{width:min(56vw,720px);margin:0 auto;padding:24px 0 80px;display:grid;gap:48
 <p id="st" role="status"></p>
 <div id="lb" hidden role="dialog" aria-label="nachweis"><img alt="nachweis"></div>
 <script type="module">
-// challenge mit freunden: schritte, gym und gewicht pro woche, eigene rangliste je kategorie
+// challenge mit freunden: schritte, gym und gewicht, rangliste über die ganze zeit; feed und einträge je woche
 const V='10.12.2',CLIENT_ID='707848393653-6qiosbl5hbnfm2der9qplmv8756ca38s.apps.googleusercontent.com';
 const [a,au,fs]=await Promise.all(['app','auth','firestore'].map(m=>import(`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`)));
 const app=a.initializeApp({apiKey:'AIzaSyC4vHWMBbXTu4ltkIqyWZZ5gtV25TeLJFk',authDomain:'tootired-health.firebaseapp.com',projectId:'tootired-health',appId:'1:707848393653:web:c3ca944ec9fc2ec5b23ffc'});
 const auth=au.getAuth(app),db=fs.getFirestore(app);
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const GOAL={ab:'abnehmen',zu:'zunehmen',halten:'halten'};
+const ZIEL=600000,START='2026-12-13',ENDE='2027-03-01'; // challenge: schritte pro person, beide tage zählen mit
 let me=null,users={},logs=[],wk=0,unsub=[];
 const status=t=>{$('#st').textContent=t;clearTimeout(status.t);status.t=setTimeout(()=>$('#st').textContent='',2500)};
 const ds=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -100,21 +101,21 @@ const shrink=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const c=
 const wd=d=>new Date(d+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'}).toLowerCase();
 
 function boards(){
-  const [s,e]=week(),inW=l=>l.day>=s&&l.day<=e,W=logs.filter(inW),ids=Object.keys(users);
-  const steps=ids.map(u=>[u,W.filter(l=>l.uid==u&&l.kind=='steps').reduce((t,l)=>t+l.v,0)]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]);
-  const gym=ids.map(u=>[u,W.filter(l=>l.uid==u&&l.kind=='gym').length]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]);
-  // gewicht: letzter wert vor der woche (sonst erster der woche) gegen letzten wert der woche, in % richtung eigenes ziel
-  const wt=ids.map(u=>{const L=logs.filter(l=>l.uid==u&&l.kind=='weight'&&l.day<=e).sort((x,y)=>x.day.localeCompare(y.day)),inw=L.filter(inW);if(!inw.length)return null;
-    const before=L.filter(l=>l.day<s).at(-1)||inw[0],cur=inw.at(-1),ch=(cur.v-before.v)/before.v*100,g=users[u].goal||'ab';
+  const ids=Object.keys(users),left=Math.round((new Date(ENDE+'T12:00')-new Date(ds(new Date())+'T12:00'))/864e5);
+  const steps=ids.map(u=>[u,logs.filter(l=>l.uid==u&&l.kind=='steps').reduce((t,l)=>t+l.v,0)]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]);
+  const gym=ids.map(u=>[u,logs.filter(l=>l.uid==u&&l.kind=='gym').length]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]);
+  // gewicht: erster gegen letzten wert, in % richtung eigenes ziel
+  const wt=ids.map(u=>{const L=logs.filter(l=>l.uid==u&&l.kind=='weight').sort((x,y)=>x.day.localeCompare(y.day));if(!L.length)return null;
+    const before=L[0],cur=L.at(-1),ch=(cur.v-before.v)/before.v*100,g=users[u].goal||'ab';
     return [u,g=='ab'?-ch:g=='zu'?ch:-Math.abs(ch),ch,cur.v]}).filter(Boolean).sort((x,y)=>y[1]-x[1]);
-  const list=(t,rows,show)=>`<section class="board"><h2>${t}</h2>${rows.length?rows.map((r,i)=>`<div class="row${r[0]==me?.uid?' you':''}${i==0?' top':''}"><span class="mu num">${i+1}</span>${av(r[0])}<span class="n">${esc(nm(r[0]))}</span><span class="p num">${show(r)}</span></div>`).join(''):'<p class="mu">noch nichts eingetragen</p>'}</section>`;
-  return `<div class="intro"><h1 style="font-size:12px;font-weight:400">challenge · woche ${kw(monday(wk))}</h1><p class="mu">${wd(s)} – ${wd(e)}${wk==0?' · läuft':''}</p></div>
-  <div class="boards">${list('schritte',steps,r=>fmt(r[1]))}${list('gym',gym,r=>r[1]+'×')}${list('gewicht',wt,r=>`${r[2]>0?'+':r[2]<0?'−':'±'}${dec(Math.abs(r[2]))} %<span class="mu"> · ${GOAL[users[r[0]].goal||'ab']}</span>`)}</div>`}
+  const list=(t,rows,show,part)=>`<section class="board"><h2>${t}</h2>${rows.length?rows.map((r,i)=>`<div class="row${r[0]==me?.uid?' you':''}${i==0?' top':''}"${part?` style="background:linear-gradient(var(--ink),var(--ink)) 0 100%/${Math.min(100,part(r)*100)}% 1px no-repeat border-box"`:''}><span class="mu num">${i+1}</span>${av(r[0])}<span class="n">${esc(nm(r[0]))}</span><span class="p num">${show(r)}</span></div>`).join(''):'<p class="mu">noch nichts eingetragen</p>'}</section>`;
+  return `<div class="intro"><h1 style="font-size:12px;font-weight:400">challenge</h1><p class="mu">${fmt(ZIEL)} schritte vom 13. dezember bis 1. märz${left<0?', vorbei':left==0?', letzter tag':left==1?', noch 1 tag':`, noch ${left} tage`}</p></div>
+  <div class="boards">${list('schritte',steps,r=>`${fmt(r[1])}<span class="mu"> von ${fmt(ZIEL)}</span>`,r=>r[1]/ZIEL)}${list('gym',gym,r=>r[1]+'×')}${list('gewicht',wt,r=>`${r[2]>0?'+':r[2]<0?'−':'±'}${dec(Math.abs(r[2]))} %<span class="mu"> · ${GOAL[users[r[0]].goal||'ab']}</span>`)}</div>`}
 
 function form(){
   const t=ds(new Date()),[s,e]=week(),mine=logs.filter(l=>l.uid==me.uid&&l.day>=s&&l.day<=e).sort((x,y)=>y.day.localeCompare(x.day)||y.at-x.at);
   return `<form class="form" id="lf"><div class="intro"><h1 style="font-size:12px;font-weight:400">eintragen</h1><p class="mu">schritte und gym nur mit foto als nachweis · schritte und gewicht einmal pro tag</p></div>
-  <label class="f"><span class="mu">tag</span><input type="date" name="day" value="${t}" max="${t}" required></label>
+  <label class="f"><span class="mu">tag</span><input type="date" name="day" value="${t}" min="${START}" max="${t}" required></label>
   <label class="f"><span class="mu">schritte</span><input type="number" name="steps" min="0" max="150000" inputmode="numeric" placeholder="z. b. 10.400"></label>
   <label class="f"><span class="mu">screenshot als nachweis für die schritte</span><input type="file" name="stepsPic" accept="image/*"></label>
   <label class="chk"><input type="checkbox" name="gym"> gym gemacht</label>
@@ -139,8 +140,8 @@ function profil(){const u=users[me.uid]||{};
   <button class="btn">speichern</button><button type="button" class="ul mu" id="out" style="justify-self:start">abmelden</button></form>`}
 
 function render(){
-  const [s]=week();$('#wkL').textContent='kw '+kw(monday(wk));$('#next').disabled=wk>=0;
-  if(!me){$('#main').innerHTML=`<div class="gate"><p>challenge mit freunden</p><p class="mu">schritte, gym und gewicht – jede woche ein neues ranking</p><button class="btn" id="in" style="justify-self:center">mit google anmelden</button></div>`;$('#in').onclick=signIn;$('#meBtn').hidden=true;return}
+  const [s]=week();$('#wkL').textContent='kw '+kw(monday(wk));$('#next').disabled=wk>=0;const R=!me||!['eintragen','feed'].includes(location.hash.slice(1));$('.wk').style.visibility=R?'hidden':'';
+  if(!me){$('#main').innerHTML=`<div class="gate"><p>challenge mit freunden</p><p class="mu">${fmt(ZIEL)} schritte bis 1. märz, dazu gym und gewicht</p><button class="btn" id="in" style="justify-self:center">mit google anmelden</button></div>`;$('#in').onclick=signIn;$('#meBtn').hidden=true;return}
   const t=location.hash.slice(1)||'ranking',need=!users[me.uid];const v=need?'profil':t;
   document.querySelectorAll('#side a').forEach(a=>a.toggleAttribute('aria-current',a.hash=='#'+v));
   $('#meBtn').hidden=false;$('#meBtn').innerHTML=`<span style="display:inline-flex;gap:8px;align-items:center">${esc(users[me.uid]?.name||'profil')}${users[me.uid]?av(me.uid):''}</span>`;
