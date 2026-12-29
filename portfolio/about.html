@@ -1,98 +1,11 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>about me | tootired</title>
-  <meta name="description" content="Fashion design student at JAK Akademie in Hamburg, building my own small fashion label." />
-  <meta property="og:title" content="about me | tootired" />
-  <meta property="og:description" content="Fashion design student at JAK Akademie in Hamburg, building my own small fashion label." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://tootiredde.github.io/health/portfolio/about.html" />
-  <meta property="og:image" content="https://tootiredde.github.io/health/portfolio/images/02.jpg" />
-  <link rel="stylesheet" href="tt.css" />
-  <style>
-    main {
-      min-height: 100vh; min-height: 100svh;
-      display: flex; align-items: center; justify-content: center; gap: 56px;
-      padding: 84px var(--gut) 64px;
-    }
-    .sprachen { width: 100%; max-width: 440px; font-size: 13px; line-height: 1.55; }
-    h1 { font-size: 12px; font-weight: 400; color: var(--mute); margin-bottom: 24px; }
-    .lang p + p { margin-top: 16px; }
-    em { font-style: normal; }
-
-    .portrait { position: relative; width: 170px; flex: none; cursor: pointer; }
-    .portrait img { display: block; width: 100%; height: auto; }
-    /* nur die Person ist verschwommen; beim Drüberfahren / Antippen wird sie scharf */
-    .portrait .unscharf { position: absolute; inset: 0; transition: opacity .7s ease; }
-    .portrait:focus-visible .unscharf, .portrait.offen .unscharf { opacity: 0; }
-    @media (hover: hover) { .portrait:hover .unscharf { opacity: 0; } }
-
-    @media (max-width: 600px) {
-      main { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 28px; }
-      .portrait { width: 110px; }
-    }
-  </style>
+<meta charset="utf-8">
+<title>portfolio</title>
+<link rel="canonical" href="https://tootiredde.github.io/portfolio/about.html">
+<meta http-equiv="refresh" content="0; url=https://tootiredde.github.io/portfolio/about.html">
+<script>location.replace("https://tootiredde.github.io/portfolio/about.html"+location.search+location.hash)</script>
 </head>
-<body>
-
-  <header class="top">
-    <button class="menu-knopf" type="button" aria-expanded="false" aria-controls="menu">menu</button>
-    <a class="marke" href="./"><img src="images/logo.png" width="1400" height="208" alt="manh duy anh lu | tootired" /></a>
-    <div class="sprachwahl" role="group" aria-label="language">
-      <button type="button" data-lang="en" aria-label="English">en</button>
-      <button type="button" data-lang="de" aria-label="Deutsch">de</button>
-      <button type="button" data-lang="vi" aria-label="Tiếng Việt">vi</button>
-    </div>
-  </header>
-  <nav class="side" id="menu">
-    <ul>
-      <li><a href="projects.html">projects</a></li>
-      <li><a href="about.html" aria-current="page">about me</a></li>
-      <li><a href="contact.html">contact</a></li>
-    </ul>
-  </nav>
-
-  <main>
-    <!-- Foto: unscharf, beim Drüberfahren / Antippen scharf -->
-    <div class="portrait ein" tabindex="0" role="img" aria-label="manh duy anh lu">
-      <img src="images/portrait.jpg" width="479" height="636" alt="" />
-      <img class="unscharf" src="images/portrait-blur.jpg" width="479" height="636" alt="" />
-    </div>
-    <div class="sprachen ein" style="--d:.4s">
-      <!-- Deutsch -->
-      <div class="lang" lang="de">
-        <h1>about me</h1>
-        <p>Schon früh haben mich Design und Kunst begeistert. An Mode fasziniert mich, wie sie Kunst, Persönlichkeit und Kultur verbindet. Für mich ist sie die ausdrucksstärkste Form, sich kreativ und individuell zu zeigen.</p>
-        <p>Mein Abitur habe ich an der Stadtteilschule Helmuth Hübener mit Schwerpunkt Kunst und Gesellschaftspolitik gemacht. Dort habe ich gelernt, Mode nicht nur als Design zu sehen, sondern auch in ihrem gesellschaftlichen und wirtschaftlichen Kontext. Aktuell studiere ich Modedesign im 4. Semester an der JAK Akademie in Hamburg und baue parallel meine eigene kleine Modemarke auf.</p>
-        <p>Neben der Mode arbeite ich mit Fotografie, vor allem Architektur und Interior, sowie mit Video. Ich entwickle Konzepte, experimentiere mit Stilen und verbinde diese visuelle Arbeit zunehmend mit meinen Designs.</p>
-        <p>Mein Ziel ist es, etwas Eigenes zu schaffen, das andere anspricht und inspiriert.</p>
-      </div>
-      <!-- English -->
-      <div class="lang" lang="en">
-        <h1>about me</h1>
-        <p>From an early age, I was captivated by design and art. What fascinates me about fashion is how it brings together art, personality and culture. To me, it is the most expressive way to show yourself creatively and individually.</p>
-        <p>I completed my Abitur at Stadtteilschule Helmuth Hübener with a focus on art and social politics. There I learned to see fashion not only as design, but also in its social and economic context. I'm currently in my fourth semester of fashion design at JAK Akademie in Hamburg, while building my own small fashion label on the side.</p>
-        <p>Alongside fashion, I work with photography, especially architecture and interiors, as well as video. I develop concepts, experiment with styles and increasingly connect this visual work with my designs.</p>
-        <p>My goal is to create something of my own that speaks to others and inspires them.</p>
-      </div>
-      <!-- Tiếng Việt -->
-      <div class="lang" lang="vi">
-        <h1>về tôi</h1>
-        <p>Tôi đã dành niềm say mê cho nghệ thuật và thiết kế từ khi còn nhỏ. Điều khiến tôi hào hứng nhất ở thời trang chính là khả năng kết nối nghệ thuật, cá tính và văn hóa lại với nhau. Đối với tôi, thời trang là phương thức mạnh mẽ nhất để mỗi cá nhân thể hiện bản sắc riêng của mình, một cách đầy sáng tạo và độc đáo.</p>
-        <p>Tôi đã hoàn thành chương trình <em>Abitur</em> (bằng tốt nghiệp trung học) tại trường Helmuth Hübener, với trọng tâm là "Nghệ thuật và Xã hội". Tại đây, tôi học cách nhìn nhận thời trang không chỉ ở khía cạnh thẩm mỹ đơn thuần, mà luôn đặt nó trong bối cảnh xã hội và kinh tế rộng lớn hơn. Hiện tại, tôi đang theo học học kỳ thứ tư chương trình thiết kế thời trang tại JAK Akademie ở Hamburg, đồng thời xây dựng thương hiệu thời trang độc lập của riêng mình.</p>
-        <p>Bên cạnh thiết kế thời trang, tôi còn dành nhiều tâm huyết cho nhiếp ảnh và quay phim, đặc biệt là trong lĩnh vực kiến trúc và nội thất. Tôi phát triển các ý tưởng hình ảnh, thử nghiệm nhiều phong cách khác nhau và ngày càng tích hợp các tác phẩm nhiếp ảnh này vào những sáng tạo thời trang của mình.</p>
-        <p>Mục tiêu của tôi là kiến tạo nên những tầm nhìn có khả năng lay động lòng người, để lại ấn tượng sâu sắc và truyền cảm hứng cho những người xung quanh.</p>
-      </div>
-    </div>
-  </main>
-
-  <script src="tt.js"></script>
-  <script>
-    // Handy: Antippen zeigt das Foto scharf, nochmal tippen macht es wieder unscharf
-    const portrait = document.querySelector(".portrait");
-    portrait.addEventListener("click", () => { if (matchMedia("(hover: none)").matches) portrait.classList.toggle("offen"); });
-  </script>
-</body>
+<body><a href="https://tootiredde.github.io/portfolio/about.html">portfolio</a></body>
 </html>
