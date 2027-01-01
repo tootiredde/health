@@ -38,7 +38,7 @@ header{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1fr a
 .side a{display:inline-flex;align-items:center;gap:6px;min-height:22px}
 .side a::before{content:"";width:5px;height:5px;background:transparent}
 .side a[aria-current]::before{background:var(--ink)}
-@media(max-width:760px){.wm img{height:13px}.side{position:static;translate:none;display:flex;justify-content:center;gap:18px;padding:0 16px 8px;animation:none}}
+@media(max-width:760px){.wm img{height:13px}.side{position:static;translate:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;padding:0 16px 8px;animation:none}}
 </style>
 <header>
   <label class="camp"><span class="mu">kampagne</span><select id="campSel" aria-label="kampagne wählen"></select><span aria-hidden="true">↓</span></label>
@@ -47,6 +47,7 @@ header{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1fr a
 </header>
 <nav><ul class="side" id="side">
   <li><a class="ul" href="#moodboard">moodboard</a></li>
+  <li><a class="ul" href="#schedule">schedule</a></li>
   <li><a class="ul" href="#teile">teile</a></li>
   <li><a class="ul" href="#outfits">outfits</a></li>
   <li><a class="ul" href="#models">models</a></li>
@@ -73,6 +74,8 @@ main{width:var(--col);margin-inline:auto;padding:24px 0 64px;display:grid;gap:56
 .liste li{border-bottom:1px solid var(--line)}
 .liste button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;padding:10px 0;text-align:left;align-items:baseline}
 .liste .t{white-space:nowrap;font-variant-numeric:tabular-nums}
+.plan li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:2px 16px;padding:10px 0}
+.plan .sub{grid-column:2}
 .liste .sub{grid-column:1/-1;color:var(--mute);display:flex;gap:4px 14px;flex-wrap:wrap}
 .liste .sub a{text-decoration:underline;text-underline-offset:2px}
 .empty{text-align:center;color:var(--mute);padding:80px 0;display:grid;gap:10px;justify-items:center}
@@ -165,13 +168,13 @@ const OST=['idee','teile da','gestylt','fertig'];
 const OCAT=['hoodies','longsleeves','tees','tops','bottoms','accessoires'];
 const LST=['idee','anfragen','bestätigt','abgesagt'];
 const KINDS={
-  campaign:{t:'kampagne',f:[['name','name','text',1],['date','shooting-datum','date'],['team','wer ist dabei','text'],['brief','brief','textarea']]},
+  campaign:{t:'kampagne',f:[['name','name','text',1],['date','shooting-datum','date'],['team','wer ist dabei','text'],['brief','brief','textarea'],['plan','zeitplan – eine zeile pro punkt: zeit | was | notiz | adresse','textarea']]},
   mood:{t:'moodboard',f:[['image','bild','image'],['caption','caption','text'],['tag','kategorie','select',0,TAGS],['color','farbe statt bild','color']]},
   piece:{t:'teil',f:[['name','name','text',1],['cat','kategorie','select',0,OCAT],['image','bild (oder mit cmd+v einfügen)','image'],['link','pinterest-link (optional)','url'],['notes','notizen','textarea']]},
   model:{t:'model',f:[['name','name','text',1],['image','foto','image'],['photos','weitere fotos','images'],['status','status','select',0,LST],['insta','instagram (ohne @)','text'],['contact','agentur / kontakt','text'],['size','größe / konfektion','text'],['shoe','schuhgröße','text'],['notes','notizen','textarea']]},
   location:{t:'location',f:[['name','name','text',1],['address','adresse','text'],['when','termin','datetime-local'],['status','status','select',0,LST],['permit','genehmigung / kontakt','text'],['image','foto','image'],['notes','notizen','textarea']]}
 };
-const TABK={moodboard:'mood',teile:'piece',outfits:'outfit',models:'model',locations:'location',brief:'campaign'};
+const TABK={moodboard:'mood',teile:'piece',outfits:'outfit',models:'model',locations:'location',schedule:'campaign',brief:'campaign'};
 
 const nm=id=>names[id]||'jemand';
 function loadNames(){}
@@ -195,7 +198,7 @@ function render(){
   if(!camp())$('#campSel').value=camps.length?$('#campSel').value:'';
   for(const a of document.querySelectorAll('.side a'))a.toggleAttribute('aria-current',a.hash==='#'+tab);
   const c=camp();
-  $('#addBtn').hidden=!c||tab==='brief';
+  $('#addBtn').hidden=!c||TABK[tab]==='campaign';
   if(!c){
     $('#intro').innerHTML=`<h1>${camps.length?'kampagne wählen':'noch keine kampagne'}</h1>`;
     $('#view').innerHTML=`<div class="empty"><span>leg eine kampagne an, dann plant ihr zusammen moodboard, looks und locations.</span><button class="ul" data-new>+ neue kampagne</button></div>${isOwner?admin():''}`;
@@ -234,6 +237,11 @@ function render(){
     const withImg=l.filter(x=>x.image);
     h=l.length?`<ul class="liste blk">${l.map(i=>`<li><button data-edit="${esc(i.id)}"><span>${esc(i.name)}</span><span class="t mu">${fmtDT(i.when)}</span><span class="t">${dot(i.status)}${esc(i.status||'idee')}</span><span class="sub">${i.address?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(i.address)}" target="_blank" rel="noopener" data-stop>${esc(i.address)}</a>`:''}${i.permit?`<span>genehmigung: ${esc(i.permit)}</span>`:''}${cnt[i.id]?`<span>looks[${cnt[i.id]}]</span>`:''}${i.notes?`<span>${esc(i.notes)}</span>`:''}${by(i)}</span></button></li>`).join('')}</ul>
       ${withImg.length?`<div class="pair" style="margin-top:48px">${withImg.map((i,n)=>`<figure class="fig blk" style="--i:${n}" data-edit="${esc(i.id)}" tabindex="0" role="button">${img(i.image)}<figcaption class="cap"><span>${esc(i.name)}</span></figcaption></figure>`).join('')}</div>`:''}`:empty('noch keine locations','+ location');
+  }
+  if(tab==='schedule'){
+    const rows=(c.plan||'').split('\n').filter(x=>x.trim()).map(x=>x.split('|').map(y=>y.trim()));
+    h=rows.length?`<ul class="liste plan blk">${rows.map(([t,w,n,a])=>`<li><span class="t">${esc(t)}</span><span>${esc(w||'')}</span>${n||a?`<span class="sub">${n?`<span>${esc(n)}</span>`:''}${a?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}" target="_blank" rel="noopener">${esc(a)}</a>`:''}</span>`:''}</li>`).join('')}</ul>`:'<p class="mu" style="text-align:center">noch kein zeitplan</p>';
+    h+='<p style="text-align:center;margin-top:28px"><button class="ul" id="editCamp">bearbeiten</button></p>';
   }
   if(tab==='brief'){
     h=`<div class="blk" style="text-align:center;gap:24px"><p class="brief">${c.brief?esc(c.brief):'<span class="mu">noch kein brief. worum geht es, welches gefühl, welcher drop?</span>'}</p>${c.team?`<p><span class="mu">team</span> ${esc(c.team)}</p>`:''}<p><button class="ul" id="editCamp">bearbeiten</button></p></div>${isOwner?admin():''}`;
